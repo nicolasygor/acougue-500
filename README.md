@@ -11,7 +11,7 @@ Página de demonstração para o Açougue 500 (Araucária), fora do MenuFlixx e 
 
 ## Painel do dono (`/painel`)
 
-Login limpo nas cores da loja. Abas: **Início** (retiradas de hoje, aguardando confirmação, próximas), **Encomendas** (status nova → confirmada → pronta → retirada/cancelada, botão de WhatsApp do cliente com mensagem pronta), **Produtos** (kits e cortes: nome, preço, kg/un, ativar/pausar — preço vazio = "preço do dia") e **Loja** (WhatsApp da loja, horários de retirada, percentual do sinal).
+Login limpo nas cores da loja. Abas: **Início** (link da loja para copiar/compartilhar/mandar no WhatsApp/ver como cliente, igual ao painel da Sara na Bella; métricas de compras online — hoje, 7 dias, mês, total, valor, ticket médio, sinal a receber, gráfico de 14 dias e mais comprados; retiradas de hoje, aguardando confirmação, próximas), **Encomendas** (status nova → confirmada → pronta → retirada/cancelada, botão de WhatsApp do cliente com mensagem pronta), **Produtos** (kits e cortes: nome, preço, kg/un, ativar/pausar — preço vazio = "preço do dia") e **Loja** (link da loja de novo, WhatsApp da loja, horários de retirada, percentual do sinal). As métricas contam só encomendas recebidas pela página, em datas de São Paulo; o valor soma só itens com preço (item de “preço do dia” entra depois que a loja confirma) e encomenda cancelada não conta como venda.
 
 ### Conta do dono — como funciona
 

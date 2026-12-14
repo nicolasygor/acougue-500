@@ -290,6 +290,84 @@ function validateOrder(body) {
   };
 }
 
+// ---------------------------------------------------------------- métricas
+// Compras online = encomendas recebidas pela página (POST /api/orders).
+// Datas no fuso de São Paulo. Valor soma só itens com preço (preço do dia
+// entra depois que a loja confirma) e encomenda cancelada não conta como venda.
+function spDateStr(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date); // YYYY-MM-DD
+}
+function addDaysStr(dateStr, days) {
+  const d = new Date(dateStr + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function money(v) { return +v.toFixed(2); }
+
+function computeMetrics(orders, now = new Date()) {
+  const today = spDateStr(now);
+  const month = today.slice(0, 7);
+  const last7Start = addDaysStr(today, -6);
+  const daily = [];
+  for (let i = 13; i >= 0; i--) daily.push({ date: addDaysStr(today, -i), orders: 0, revenue: 0 });
+  const dailyByDate = new Map(daily.map((d) => [d.date, d]));
+
+  const byStatus = Object.fromEntries(ORDER_STATUSES.map((st) => [st, 0]));
+  let valid = 0, todayCount = 0, last7Count = 0, monthCount = 0;
+  let revenue = 0, monthRevenue = 0, todayRevenue = 0, completedRevenue = 0;
+  let depositExpected = 0, pricedOrders = 0, unpricedOrders = 0;
+  const products = new Map();
+
+  for (const o of orders) {
+    if (byStatus[o.status] != null) byStatus[o.status] += 1;
+    if (o.status === 'cancelada') continue;
+    valid += 1;
+    const day = spDateStr(new Date(o.createdAt));
+    const total = typeof o.total === 'number' ? o.total : 0;
+    if (o.total != null) pricedOrders += 1;
+    if (o.hasUnpriced) unpricedOrders += 1;
+    revenue += total;
+    if (day === today) { todayCount += 1; todayRevenue += total; }
+    if (day >= last7Start && day <= today) last7Count += 1;
+    if (day.slice(0, 7) === month) { monthCount += 1; monthRevenue += total; }
+    if (o.status === 'retirada') completedRevenue += total;
+    else if (typeof o.deposit === 'number') depositExpected += o.deposit;
+    const bucket = dailyByDate.get(day);
+    if (bucket) { bucket.orders += 1; bucket.revenue = money(bucket.revenue + total); }
+    for (const item of o.items || []) {
+      const key = item.productId || item.name;
+      const agg = products.get(key) || { name: item.name, orders: 0, grams: 0, qty: 0, revenue: 0 };
+      agg.orders += 1;
+      agg.grams += item.grams || 0;
+      agg.qty += item.qty || 0;
+      agg.revenue = money(agg.revenue + (item.lineTotal || 0));
+      products.set(key, agg);
+    }
+  }
+
+  return {
+    totalOrders: orders.length,
+    validOrders: valid,
+    cancelledOrders: byStatus.cancelada,
+    completedOrders: byStatus.retirada,
+    byStatus,
+    today: { orders: todayCount, revenue: money(todayRevenue) },
+    last7Days: { orders: last7Count },
+    month: { orders: monthCount, revenue: money(monthRevenue) },
+    revenue: money(revenue),
+    completedRevenue: money(completedRevenue),
+    averageTicket: pricedOrders ? money(revenue / pricedOrders) : null,
+    depositExpected: money(depositExpected),
+    unpricedOrders,
+    daily,
+    topProducts: [...products.values()]
+      .sort((a, b) => b.revenue - a.revenue || b.orders - a.orders)
+      .slice(0, 5),
+  };
+}
+
 // ---------------------------------------------------------------- rotas API
 async function handleApi(req, res, urlPath) {
   const method = req.method;
@@ -403,6 +481,10 @@ async function handleApi(req, res, urlPath) {
         upcomingCount: upcoming.length,
         upcoming: upcoming.slice(0, 10),
       });
+    }
+
+    if (urlPath === '/api/panel/metrics' && method === 'GET') {
+      return json(res, 200, { metrics: computeMetrics(db.orders) });
     }
 
     if (urlPath === '/api/panel/orders' && method === 'GET') {
