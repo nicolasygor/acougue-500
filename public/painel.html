@@ -91,6 +91,26 @@ label{font-weight:700;font-size:14px;color:var(--creme2);display:block;margin:14
   border:1.5px dashed var(--linha);border-radius:20px;line-height:1.5}
 .grupo{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);
   margin:24px 0 12px;font-weight:800}
+.prod{padding:4px 16px 16px}
+.prod.minimizado{padding-bottom:4px}
+.prod-cab{width:100%;background:transparent;border:0;color:var(--creme);display:flex;
+  align-items:center;gap:10px;text-align:left;padding:12px 0;min-height:56px}
+.prod-titulo{display:grid;gap:2px;min-width:0}
+.prod-titulo b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-resumo{color:var(--creme2);font-size:13.5px;font-weight:700}
+.chev{margin-left:auto;flex:none;width:34px;height:34px;display:grid;place-items:center;
+  border:1.5px solid var(--linha);border-radius:50%;color:var(--ouro2);font-size:19px;
+  transition:transform .25s ease}
+.prod:not(.minimizado) .prod-cab .chev,
+.grupo-bloco:not(.minimizado) .grupo-btn .chev{transform:rotate(180deg)}
+.prod.minimizado .prod-corpo{display:none}
+.grupo-btn{width:100%;background:transparent;border:0;display:flex;align-items:center;gap:10px;
+  text-align:left;padding:6px 0;min-height:48px}
+.grupo-btn .chev{width:30px;height:30px;font-size:17px}
+.grupo-bloco.minimizado .grupo-corpo{display:none}
+.prod-tools{display:flex;gap:9px;margin:0 0 4px}
+.prod-tools button{flex:1;background:transparent;border:1.5px solid var(--linha);color:var(--ouro2);
+  border-radius:14px;padding:11px 8px;font-weight:800;font-size:14.5px}
 .prod .linha{display:grid;grid-template-columns:1fr 110px;gap:10px}
 .prod .linha2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:4px}
 .prod label{margin-top:10px}
@@ -181,7 +201,11 @@ label{font-weight:700;font-size:14px;color:var(--creme2);display:block;margin:14
 
   <section class="tela" id="tela-produtos">
     <h2>Produtos</h2>
-    <p class="lead">Preço vazio = “preço do dia”, você confirma na encomenda.</p>
+    <p class="lead">Toque num produto pra abrir e editar. Preço vazio = “preço do dia”, você confirma na encomenda.</p>
+    <div class="prod-tools">
+      <button type="button" id="expandirProdutos">Expandir produtos</button>
+      <button type="button" id="minimizarProdutos">Minimizar produtos</button>
+    </div>
     <div id="produtosLista"></div>
   </section>
 
@@ -455,9 +479,40 @@ function carregarEncomendas(){
   }).catch(function(){});
 }
 
-/* ---------- produtos ---------- */
+/* ---------- produtos (minimizáveis, escolha salva no aparelho) ---------- */
+var minState=(function(){
+  try{var d=JSON.parse(localStorage.getItem('acougue500-produtos-min')||'{}');
+    return {produtos:d.produtos||{},grupos:d.grupos||{}}}
+  catch(e){return {produtos:{},grupos:{}}}
+})();
+function salvarMin(){
+  try{localStorage.setItem('acougue500-produtos-min',JSON.stringify(minState))}catch(e){}
+}
+function resumoProduto(p){
+  var preco=p.price==null?'preço do dia':fmt(p.price)+(p.unit==='kg'?'/kg':'/un');
+  return preco+(p.active?' · Ativo na loja':' · Pausado');
+}
+function aplicarProduto(card,aberto){
+  card.classList.toggle('minimizado',!aberto);
+  card.querySelector('.prod-cab').setAttribute('aria-expanded',aberto?'true':'false');
+  minState.produtos[card.dataset.id]=aberto;
+  salvarMin();
+}
+function aplicarGrupo(bloco,aberto){
+  bloco.classList.toggle('minimizado',!aberto);
+  bloco.querySelector('.grupo-btn').setAttribute('aria-expanded',aberto?'true':'false');
+  minState.grupos[bloco.dataset.grupo]=aberto;
+  salvarMin();
+}
 function cardProduto(p){
-  return '<article class="card prod'+(p.active?'':' pausado')+'" data-id="'+p.id+'">'+
+  var aberto=!!minState.produtos[p.id];
+  return '<article class="card prod'+(p.active?'':' pausado')+(aberto?'':' minimizado')+
+    '" data-id="'+p.id+'">'+
+    '<button type="button" class="prod-cab" aria-expanded="'+(aberto?'true':'false')+'">'+
+    '<span class="prod-titulo"><b class="p-titulo-nome">'+esc(p.name)+'</b>'+
+    '<span class="p-resumo">'+esc(resumoProduto(p))+'</span></span>'+
+    '<span class="chev" aria-hidden="true">⌄</span></button>'+
+    '<div class="prod-corpo">'+
     '<label>Nome</label><input class="p-nome" value="'+esc(p.name)+'" maxlength="80">'+
     '<div class="linha"><div><label>Preço (R$)</label>'+
     '<input class="p-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="preço do dia" value="'+
@@ -468,27 +523,56 @@ function cardProduto(p){
     '<div class="linha2"><label class="switch"><input type="checkbox" class="p-ativo"'+
       (p.active?' checked':'')+'> Ativo na loja</label></div>'+
     '<button type="button" class="btn salvar">Salvar</button>'+
-    '<div class="msg"></div></article>';
+    '<div class="msg"></div></div></article>';
 }
+function grupoProdutos(chave,titulo,lista){
+  var aberto=minState.grupos[chave]!==false;
+  return '<div class="grupo-bloco'+(aberto?'':' minimizado')+'" data-grupo="'+chave+'">'+
+    '<button type="button" class="grupo grupo-btn" aria-expanded="'+(aberto?'true':'false')+'">'+
+    '<span>'+esc(titulo)+' ('+lista.length+')</span>'+
+    '<span class="chev" aria-hidden="true">⌄</span></button>'+
+    '<div class="grupo-corpo">'+lista.map(cardProduto).join('')+'</div></div>';
+}
+function todosProdutos(aberto){
+  document.querySelectorAll('#produtosLista .grupo-bloco').forEach(function(bloco){
+    if(aberto)aplicarGrupo(bloco,true);
+  });
+  document.querySelectorAll('#produtosLista .prod').forEach(function(card){
+    aplicarProduto(card,aberto);
+  });
+}
+$('#expandirProdutos').onclick=function(){todosProdutos(true)};
+$('#minimizarProdutos').onclick=function(){todosProdutos(false)};
 function carregarProdutos(){
   return api('/api/panel/products').then(function(d){
     var kits=d.products.filter(function(p){return p.category==='kit'});
     var cortes=d.products.filter(function(p){return p.category!=='kit'});
     var box=$('#produtosLista');
-    box.innerHTML='<p class="grupo">Kits</p>'+kits.map(cardProduto).join('')+
-      '<p class="grupo">Cortes</p>'+cortes.map(cardProduto).join('');
+    box.innerHTML=grupoProdutos('kits','Kits',kits)+grupoProdutos('cortes','Cortes',cortes);
+    box.querySelectorAll('.grupo-bloco').forEach(function(bloco){
+      bloco.querySelector('.grupo-btn').onclick=function(){
+        aplicarGrupo(bloco,bloco.classList.contains('minimizado'));
+      };
+    });
     box.querySelectorAll('.prod').forEach(function(card){
+      card.querySelector('.prod-cab').onclick=function(){
+        aplicarProduto(card,card.classList.contains('minimizado'));
+      };
       card.querySelector('.salvar').onclick=function(){
         var btn=this,msg=card.querySelector('.msg');
         var preco=card.querySelector('.p-preco').value;
-        btn.disabled=true;
-        api('/api/panel/products/'+card.dataset.id,{method:'PATCH',body:{
+        var dados={
           name:card.querySelector('.p-nome').value,
           price:preco===''?null:Number(preco),
           unit:card.querySelector('.p-unidade').value,
           active:card.querySelector('.p-ativo').checked
-        }}).then(function(){
-          card.classList.toggle('pausado',!card.querySelector('.p-ativo').checked);
+        };
+        btn.disabled=true;
+        api('/api/panel/products/'+card.dataset.id,{method:'PATCH',body:dados})
+        .then(function(){
+          card.classList.toggle('pausado',!dados.active);
+          card.querySelector('.p-titulo-nome').textContent=dados.name;
+          card.querySelector('.p-resumo').textContent=resumoProduto(dados);
           showMsg(msg,'Salvo ✓','ok');
         }).catch(function(err){showMsg(msg,err.message,'erro')})
         .then(function(){btn.disabled=false});
