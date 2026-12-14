@@ -1,12 +1,503 @@
-// Açougue 500 — servidor simples, sem dependências.
-// Serve a página em public/index.html (exportada do artefato acougue-500).
+// Açougue 500 — página pública + painel do dono. Sem dependências (só Node).
+//
+// Segurança:
+// - Cadastro do dono só para o e-mail em OWNER_EMAIL (sem ele, cadastro fechado).
+// - Senha com scrypt + salt, comparação em tempo constante.
+// - Sessão: token aleatório no cookie HttpOnly; no servidor guarda só o HMAC
+//   do token. Validade máxima de 7 dias. Sair revoga a sessão no servidor.
+// - Em produção (NODE_ENV=production), sem SESSION_SECRET forte o servidor
+//   não sobe. Localmente, sem SESSION_SECRET, gera um segredo efêmero por
+//   processo (sessões caem ao reiniciar — só para teste local).
+// - Limite de tentativas de login por IP+e-mail e de encomendas públicas por IP.
+//
+// Persistência: arquivo JSON em DATA_DIR (padrão ./data), escrita atômica.
+// No Railway, DATA_DIR deve apontar para o volume persistente (ex.: /data),
+// senão os dados somem a cada deploy/restart do container.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DATA_FILE = path.join(DATA_DIR, 'acougue500.json');
+const OWNER_EMAIL = (process.env.OWNER_EMAIL || '').trim().toLowerCase();
+const IS_PROD = process.env.NODE_ENV === 'production';
 
+let SESSION_SECRET = process.env.SESSION_SECRET || '';
+if (IS_PROD && SESSION_SECRET.length < 32) {
+  console.error('ERRO: em produção é obrigatório definir SESSION_SECRET com pelo menos 32 caracteres. Servidor não iniciado.');
+  process.exit(1);
+}
+if (!SESSION_SECRET) {
+  SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+  console.warn('Aviso: SESSION_SECRET não definido — usando segredo efêmero local (sessões caem ao reiniciar). Defina SESSION_SECRET em produção.');
+}
+if (!OWNER_EMAIL) {
+  console.warn('Aviso: OWNER_EMAIL não definido — cadastro do dono fechado até definir a variável.');
+}
+
+const SESSION_MAX_MS = 7 * 24 * 60 * 60 * 1000;
+const COOKIE_NAME = 'acougue500_session';
+
+// ---------------------------------------------------------------- dados
+// Produtos iniciais: exatamente o que a página pública mostra hoje.
+// price null = "preço do dia" (a loja confirma) — não inventar preço.
+const SEED_PRODUCTS = [
+  { id: 'peito',     name: 'Peito de frango sem osso', category: 'corte', unit: 'kg', price: 24.90,  active: true },
+  { id: 'moida',     name: 'Carne moída 1ª',           category: 'corte', unit: 'kg', price: 49.90,  active: true },
+  { id: 'acem',      name: 'Acém com osso',            category: 'corte', unit: 'kg', price: 37.90,  active: true },
+  { id: 'picanha',   name: 'Picanha',                  category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'linguica',  name: 'Linguiça toscana',         category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'costela',   name: 'Costela bovina',           category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'frango',    name: 'Frango temperado',         category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'prime-rib', name: 'Prime rib',                category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'tomahawk',  name: 'Tomahawk',                 category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'chorizo',   name: 'Bife de chorizo',          category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'fraldinha', name: 'Fraldinha',                category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'alcatra',   name: 'Alcatra',                  category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'coracao',   name: 'Coração de frango',        category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'defumar',   name: 'Peça inteira p/ defumar',  category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'kit-eco',   name: 'Kit econômico',            category: 'kit',   unit: 'un', price: 179.90, active: true },
+  { id: 'kit5',      name: 'Kit churrasco p/ 5 pessoas',  category: 'kit', unit: 'un', price: null,  active: true },
+  { id: 'kit10',     name: 'Kit churrasco p/ 10 pessoas', category: 'kit', unit: 'un', price: null,  active: true },
+  { id: 'kit20',     name: 'Kit churrasco p/ 20 pessoas', category: 'kit', unit: 'un', price: null,  active: true },
+];
+
+function defaultData() {
+  return {
+    owner: null, // { email, passwordHash, termsAcceptedAt, createdAt }
+    sessions: [], // { tokenHash, createdAt, expiresAt }
+    products: SEED_PRODUCTS.map((p) => ({ ...p })),
+    store: {
+      whatsapp: '', // número da loja ainda não confirmado — dono preenche no painel
+      pickupTimes: ['08:30', '10:00', '11:30', '13:00', '15:00', '16:30', '18:00'],
+      depositPercent: 50,
+    },
+    orders: [],
+  };
+}
+
+function loadData() {
+  try {
+    const raw = fs.readFileSync(DATA_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    const base = defaultData();
+    return {
+      owner: parsed.owner || null,
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : base.products,
+      store: { ...base.store, ...(parsed.store || {}) },
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+    };
+  } catch {
+    return defaultData();
+  }
+}
+
+let db = loadData();
+
+function saveData() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = DATA_FILE + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
+  fs.renameSync(tmp, DATA_FILE); // escrita atômica
+}
+
+// ---------------------------------------------------------------- util
+function json(res, status, obj, extraHeaders) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...(extraHeaders || {}),
+  });
+  res.end(JSON.stringify(obj));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 64 * 1024) { reject(new Error('too-large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      if (!chunks.length) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch { reject(new Error('bad-json')); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function clientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd) return fwd.split(',')[0].trim();
+  return req.socket.remoteAddress || 'unknown';
+}
+
+// limite simples em memória: chave -> { count, resetAt }
+const rateBuckets = new Map();
+function rateLimited(key, max, windowMs) {
+  const now = Date.now();
+  const b = rateBuckets.get(key);
+  if (!b || b.resetAt <= now) return false;
+  return b.count >= max;
+}
+function rateHit(key, windowMs) {
+  const now = Date.now();
+  const b = rateBuckets.get(key);
+  if (!b || b.resetAt <= now) rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+  else b.count += 1;
+}
+function rateClear(key) { rateBuckets.delete(key); }
+
+function isValidEmail(email) {
+  return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+function cleanStr(v, max) {
+  return typeof v === 'string' ? v.trim().slice(0, max) : '';
+}
+
+// ---------------------------------------------------------------- senha/sessão
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
+  return `scrypt$16384$8$1$${salt.toString('base64')}$${hash.toString('base64')}`;
+}
+function verifyPassword(password, stored) {
+  try {
+    const parts = String(stored).split('$');
+    if (parts[0] !== 'scrypt') return false;
+    const salt = Buffer.from(parts[4], 'base64');
+    const expected = Buffer.from(parts[5], 'base64');
+    const actual = crypto.scryptSync(password, salt, expected.length, {
+      N: Number(parts[1]), r: Number(parts[2]), p: Number(parts[3]),
+    });
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  } catch { return false; }
+}
+// hash descartável p/ gastar o mesmo tempo quando o e-mail não existe
+const DUMMY_HASH = hashPassword(crypto.randomBytes(16).toString('hex'));
+
+function tokenHash(token) {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(token).digest('hex');
+}
+function createSession(res, req) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const now = Date.now();
+  db.sessions = db.sessions.filter((s) => s.expiresAt > now);
+  db.sessions.push({ tokenHash: tokenHash(token), createdAt: now, expiresAt: now + SESSION_MAX_MS });
+  saveData();
+  const secure = IS_PROD || req.headers['x-forwarded-proto'] === 'https';
+  res.setHeader('Set-Cookie',
+    `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_MS / 1000}${secure ? '; Secure' : ''}`);
+}
+function sessionFromRequest(req) {
+  const cookie = req.headers.cookie || '';
+  const match = cookie.split(';').map((s) => s.trim()).find((s) => s.startsWith(COOKIE_NAME + '='));
+  if (!match) return null;
+  const token = match.slice(COOKIE_NAME.length + 1);
+  if (!token) return null;
+  const hash = tokenHash(token);
+  const now = Date.now();
+  const session = db.sessions.find((s) => s.tokenHash === hash && s.expiresAt > now);
+  return session ? { session, token } : null;
+}
+function requireOwner(req, res) {
+  const auth = sessionFromRequest(req);
+  if (!auth || !db.owner) {
+    json(res, 401, { error: 'Entre para continuar.' });
+    return null;
+  }
+  return auth;
+}
+// mutações do painel exigem cabeçalho próprio (defesa CSRF além do SameSite)
+function requirePanelHeader(req, res) {
+  if (req.headers['x-acougue-panel'] !== '1') {
+    json(res, 403, { error: 'Requisição inválida.' });
+    return false;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------- encomendas
+const ORDER_STATUSES = ['nova', 'confirmada', 'pronta', 'retirada', 'cancelada'];
+const STATUS_FLOW = {
+  nova: ['confirmada', 'cancelada'],
+  confirmada: ['pronta', 'cancelada'],
+  pronta: ['retirada', 'cancelada'],
+  retirada: [],
+  cancelada: [],
+};
+
+function validateOrder(body) {
+  const customerName = cleanStr(body.customerName, 80);
+  const customerPhone = cleanStr(body.customerPhone, 20).replace(/[^\d+]/g, '');
+  const pickupDate = cleanStr(body.pickupDate, 10);
+  const pickupTime = cleanStr(body.pickupTime, 5);
+  const note = cleanStr(body.note, 300);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pickupDate) || Number.isNaN(Date.parse(pickupDate + 'T12:00:00'))) {
+    return { error: 'Escolha o dia da retirada.' };
+  }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const pickup = new Date(pickupDate + 'T12:00:00');
+  if (pickup < today || pickup > new Date(today.getTime() + 31 * 86400000)) {
+    return { error: 'Dia de retirada fora do período aceito.' };
+  }
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(pickupTime)) return { error: 'Escolha o horário de retirada.' };
+  if (customerPhone && customerPhone.replace(/\D/g, '').length < 10) return { error: 'WhatsApp inválido.' };
+  if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
+    return { error: 'Encomenda sem itens.' };
+  }
+  const items = [];
+  for (const raw of body.items) {
+    if (!raw || typeof raw !== 'object') return { error: 'Item inválido.' };
+    const productId = cleanStr(raw.productId, 40);
+    const product = db.products.find((p) => p.id === productId) || null;
+    const name = cleanStr(raw.name, 80) || (product && product.name) || '';
+    if (!name) return { error: 'Item sem nome.' };
+    const prep = cleanStr(raw.prep, 40);
+    let grams = null, qty = null, lineTotal = null;
+    if (raw.grams != null) {
+      grams = Math.round(Number(raw.grams));
+      if (!Number.isFinite(grams) || grams < 100 || grams > 20000) return { error: 'Peso inválido.' };
+      if (product && product.unit === 'kg' && product.price != null) lineTotal = +(product.price * grams / 1000).toFixed(2);
+    } else {
+      qty = Math.round(Number(raw.qty));
+      if (!Number.isFinite(qty) || qty < 1 || qty > 99) return { error: 'Quantidade inválida.' };
+      if (product && product.unit === 'un' && product.price != null) lineTotal = +(product.price * qty).toFixed(2);
+    }
+    items.push({ productId: product ? product.id : null, name, prep, grams, qty, lineTotal });
+  }
+  const priced = items.filter((i) => i.lineTotal != null);
+  const total = priced.length ? +priced.reduce((a, i) => a + i.lineTotal, 0).toFixed(2) : null;
+  const hasUnpriced = items.some((i) => i.lineTotal == null);
+  const deposit = total != null ? +(total * db.store.depositPercent / 100).toFixed(2) : null;
+  return {
+    order: {
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      status: 'nova',
+      customerName, customerPhone, pickupDate, pickupTime, note,
+      items, total, hasUnpriced,
+      depositPercent: db.store.depositPercent,
+      deposit,
+    },
+  };
+}
+
+// ---------------------------------------------------------------- rotas API
+async function handleApi(req, res, urlPath) {
+  const method = req.method;
+
+  if (urlPath === '/api/auth/status' && method === 'GET') {
+    const auth = sessionFromRequest(req);
+    return json(res, 200, {
+      authenticated: !!(auth && db.owner),
+      email: auth && db.owner ? db.owner.email : null,
+      ownerConfigured: !!OWNER_EMAIL,
+      registrationOpen: !!OWNER_EMAIL && !db.owner,
+      ownerExists: !!db.owner,
+    });
+  }
+
+  if (urlPath === '/api/auth/register' && method === 'POST') {
+    const body = await readBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: 'Requisição inválida.' });
+    const ip = clientIp(req);
+    if (rateLimited('register:' + ip, 10, 15 * 60000)) {
+      return json(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+    }
+    rateHit('register:' + ip, 15 * 60000);
+    if (!OWNER_EMAIL) {
+      return json(res, 403, { error: 'Cadastro fechado: o e-mail do dono ainda não foi configurado (OWNER_EMAIL).' });
+    }
+    if (db.owner) return json(res, 409, { error: 'A conta do dono já foi criada. Entre com seu e-mail.' });
+    const email = cleanStr(body.email, 254).toLowerCase();
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!isValidEmail(email) || email !== OWNER_EMAIL) {
+      return json(res, 403, { error: 'Cadastro liberado só para o e-mail do dono.' });
+    }
+    if (password.length < 8 || password.length > 128) {
+      return json(res, 400, { error: 'A senha precisa ter de 8 a 128 caracteres.' });
+    }
+    if (body.termsAccepted !== true) {
+      return json(res, 400, { error: 'Aceite os Termos e a Privacidade para criar a conta.' });
+    }
+    db.owner = {
+      email,
+      passwordHash: hashPassword(password),
+      termsAcceptedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    saveData();
+    createSession(res, req);
+    return json(res, 201, { ok: true, email });
+  }
+
+  if (urlPath === '/api/auth/login' && method === 'POST') {
+    const body = await readBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: 'Requisição inválida.' });
+    const email = cleanStr(body.email, 254).toLowerCase();
+    const password = typeof body.password === 'string' ? body.password.slice(0, 128) : '';
+    const key = 'login:' + clientIp(req) + ':' + email;
+    if (rateLimited(key, 5, 15 * 60000)) {
+      return json(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' });
+    }
+    const ok = db.owner && email === db.owner.email
+      ? verifyPassword(password, db.owner.passwordHash)
+      : verifyPassword(password, DUMMY_HASH) && false;
+    if (!ok) {
+      rateHit(key, 15 * 60000);
+      return json(res, 401, { error: 'E-mail ou senha incorretos.' });
+    }
+    rateClear(key);
+    createSession(res, req);
+    return json(res, 200, { ok: true, email: db.owner.email });
+  }
+
+  if (urlPath === '/api/auth/logout' && method === 'POST') {
+    if (!requirePanelHeader(req, res)) return;
+    const auth = sessionFromRequest(req);
+    if (auth) {
+      db.sessions = db.sessions.filter((s) => s.tokenHash !== auth.session.tokenHash);
+      saveData();
+    }
+    res.setHeader('Set-Cookie', `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+    return json(res, 200, { ok: true });
+  }
+
+  // encomenda pública (página do cliente)
+  if (urlPath === '/api/orders' && method === 'POST') {
+    const ip = clientIp(req);
+    if (rateLimited('order:' + ip, 10, 10 * 60000)) {
+      return json(res, 429, { error: 'Muitas encomendas seguidas. Aguarde um pouco.' });
+    }
+    const body = await readBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: 'Requisição inválida.' });
+    const { order, error } = validateOrder(body);
+    if (error) return json(res, 400, { error });
+    rateHit('order:' + ip, 10 * 60000);
+    db.orders.push(order);
+    saveData();
+    return json(res, 201, { ok: true, id: order.id });
+  }
+
+  // ---- painel (exige login do dono) ----
+  if (urlPath.startsWith('/api/panel/')) {
+    if (!requireOwner(req, res)) return;
+
+    if (urlPath === '/api/panel/overview' && method === 'GET') {
+      const today = new Date().toISOString().slice(0, 10);
+      const active = db.orders.filter((o) => !['retirada', 'cancelada'].includes(o.status));
+      const upcoming = active
+        .filter((o) => o.pickupDate >= today)
+        .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime));
+      return json(res, 200, {
+        todayCount: active.filter((o) => o.pickupDate === today).length,
+        awaitingCount: db.orders.filter((o) => o.status === 'nova').length,
+        upcomingCount: upcoming.length,
+        upcoming: upcoming.slice(0, 10),
+      });
+    }
+
+    if (urlPath === '/api/panel/orders' && method === 'GET') {
+      const orders = [...db.orders].sort((a, b) =>
+        (b.pickupDate + b.pickupTime).localeCompare(a.pickupDate + a.pickupTime) ||
+        b.createdAt.localeCompare(a.createdAt));
+      return json(res, 200, { orders });
+    }
+
+    const orderMatch = urlPath.match(/^\/api\/panel\/orders\/([\w-]+)$/);
+    if (orderMatch && method === 'PATCH') {
+      if (!requirePanelHeader(req, res)) return;
+      const body = await readBody(req).catch(() => null);
+      const order = db.orders.find((o) => o.id === orderMatch[1]);
+      if (!order) return json(res, 404, { error: 'Encomenda não encontrada.' });
+      const status = body && cleanStr(body.status, 20);
+      if (!ORDER_STATUSES.includes(status) || !(STATUS_FLOW[order.status] || []).includes(status)) {
+        return json(res, 400, { error: 'Mudança de status não permitida.' });
+      }
+      order.status = status;
+      order.statusUpdatedAt = new Date().toISOString();
+      saveData();
+      return json(res, 200, { ok: true, order });
+    }
+
+    if (urlPath === '/api/panel/products' && method === 'GET') {
+      return json(res, 200, { products: db.products });
+    }
+
+    const productMatch = urlPath.match(/^\/api\/panel\/products\/([\w-]+)$/);
+    if (productMatch && method === 'PATCH') {
+      if (!requirePanelHeader(req, res)) return;
+      const body = await readBody(req).catch(() => null);
+      if (!body) return json(res, 400, { error: 'Requisição inválida.' });
+      const product = db.products.find((p) => p.id === productMatch[1]);
+      if (!product) return json(res, 404, { error: 'Produto não encontrado.' });
+      if ('name' in body) {
+        const name = cleanStr(body.name, 80);
+        if (!name) return json(res, 400, { error: 'Nome do produto não pode ficar vazio.' });
+        product.name = name;
+      }
+      if ('price' in body) {
+        if (body.price === null || body.price === '') product.price = null; // preço do dia
+        else {
+          const price = Number(body.price);
+          if (!Number.isFinite(price) || price < 0 || price > 100000) {
+            return json(res, 400, { error: 'Preço inválido.' });
+          }
+          product.price = +price.toFixed(2);
+        }
+      }
+      if ('unit' in body) {
+        if (!['kg', 'un'].includes(body.unit)) return json(res, 400, { error: 'Unidade inválida.' });
+        product.unit = body.unit;
+      }
+      if ('active' in body) product.active = body.active === true;
+      saveData();
+      return json(res, 200, { ok: true, product });
+    }
+
+    if (urlPath === '/api/panel/store' && method === 'GET') {
+      return json(res, 200, { store: db.store });
+    }
+    if (urlPath === '/api/panel/store' && method === 'PUT') {
+      if (!requirePanelHeader(req, res)) return;
+      const body = await readBody(req).catch(() => null);
+      if (!body) return json(res, 400, { error: 'Requisição inválida.' });
+      const whatsapp = cleanStr(body.whatsapp, 20).replace(/[^\d+]/g, '');
+      if (whatsapp && whatsapp.replace(/\D/g, '').length < 10) {
+        return json(res, 400, { error: 'WhatsApp da loja inválido.' });
+      }
+      if (!Array.isArray(body.pickupTimes) || body.pickupTimes.length < 1 || body.pickupTimes.length > 24 ||
+          !body.pickupTimes.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) {
+        return json(res, 400, { error: 'Horários de retirada inválidos (use HH:MM).' });
+      }
+      const depositPercent = Math.round(Number(body.depositPercent));
+      if (!Number.isFinite(depositPercent) || depositPercent < 0 || depositPercent > 100) {
+        return json(res, 400, { error: 'Percentual do sinal deve ser de 0 a 100.' });
+      }
+      db.store = {
+        whatsapp,
+        pickupTimes: [...new Set(body.pickupTimes)].sort(),
+        depositPercent,
+      };
+      saveData();
+      return json(res, 200, { ok: true, store: db.store });
+    }
+
+    return json(res, 404, { error: 'Rota não encontrada.' });
+  }
+
+  return json(res, 404, { error: 'Rota não encontrada.' });
+}
+
+// ---------------------------------------------------------------- estático
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -22,9 +513,22 @@ const MIME = {
   '.webm': 'video/webm',
 };
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; '));
 
   let urlPath;
   try {
@@ -34,12 +538,24 @@ const server = http.createServer((req, res) => {
     return res.end('Requisição inválida');
   }
 
-  if (urlPath === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    return res.end(JSON.stringify({ ok: true }));
+  if (urlPath === '/health') return json(res, 200, { ok: true });
+
+  if (urlPath.startsWith('/api/')) {
+    try { return await handleApi(req, res, urlPath); }
+    catch (err) {
+      console.error('Erro na API:', err.message);
+      if (!res.headersSent) return json(res, 500, { error: 'Erro interno. Tente de novo.' });
+      return res.end();
+    }
+  }
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Método não permitido');
   }
 
   if (urlPath === '/') urlPath = '/index.html';
+  if (urlPath === '/painel' || urlPath.startsWith('/painel/')) urlPath = '/painel.html';
 
   const filePath = path.join(PUBLIC_DIR, path.normalize(urlPath));
   if (!filePath.startsWith(PUBLIC_DIR)) {
@@ -55,11 +571,8 @@ const server = http.createServer((req, res) => {
           res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
           return res.end('Não encontrado');
         }
-        res.writeHead(200, {
-          'Content-Type': MIME['.html'],
-          'Cache-Control': 'no-cache',
-        });
-        res.end(index);
+        res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+        res.end(req.method === 'HEAD' ? undefined : index);
       });
     }
     const type = MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
@@ -67,10 +580,10 @@ const server = http.createServer((req, res) => {
       'Content-Type': type,
       'Cache-Control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=86400',
     });
-    res.end(data);
+    res.end(req.method === 'HEAD' ? undefined : data);
   });
 });
 
 server.listen(PORT, () => {
-  console.log(`Açougue 500 no ar na porta ${PORT}`);
+  console.log(`Açougue 500 no ar na porta ${PORT} (painel em /painel, dados em ${DATA_DIR})`);
 });
