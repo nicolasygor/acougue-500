@@ -770,6 +770,7 @@ body.lock{overflow:hidden}
   /* encomenda agendada: dia + hora + sinal de 50% */
   var sched={day:1,time:null}; /* padrao: amanha, hora a escolher */
   var custName='';
+  var custPhone='';
   var TIMES=['08:30','10:00','11:30','13:00','15:00','16:30','18:00'];
   function dayDate(off){var d=new Date();d.setDate(d.getDate()+off);return d}
   function dayShort(off){
@@ -1067,10 +1068,12 @@ body.lock{overflow:hidden}
         '<button type="button" data-inc="'+idx+'" aria-label="Aumentar">+</button></div></div>';
     }).join('');
     var safeName=custName.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    var safePhone=custPhone.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
     foot.innerHTML=
       '<div class="sched-mini"><label>Dia da retirada</label><div class="chips" id="drawerDay"></div>'+
       '<label>Horário</label><div class="chips" id="drawerTime"></div></div>'+
       '<input class="name-input" id="custName" type="text" placeholder="Seu nome (pra loja separar no seu nome)" value="'+safeName+'" autocomplete="name">'+
+      '<input class="name-input" id="custPhone" type="tel" placeholder="Seu WhatsApp (pra loja confirmar)" value="'+safePhone+'" autocomplete="tel" inputmode="tel" style="margin-top:10px">'+
       '<div class="sinal-box">'+
         (t.total>0
           ? '<div class="row"><span>Subtotal'+(t.unpriced?' (itens com preço)':'')+'</span><b>'+fmt(t.total)+'</b></div>'+
@@ -1094,6 +1097,7 @@ body.lock{overflow:hidden}
       renderCart();
     }});
     $('#custName').oninput=function(){custName=this.value};
+    $('#custPhone').oninput=function(){custPhone=this.value};
     $('#clearOrder').onclick=function(){cart=[];renderCart();toast('Lista limpa')};
     $('#copyOrder').onclick=function(){
       if(!sched.time){
@@ -1122,6 +1126,20 @@ body.lock{overflow:hidden}
       }
       lines.push('','Pode confirmar a encomenda e me passar a chave Pix do sinal? Obrigado!');
       var text=lines.join('\n');
+      /* envia pro painel da loja; copiar a lista continua como reserva */
+      (function(){
+        var d=dayDate(sched.day);
+        var iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+        fetch('/api/orders',{method:'POST',keepalive:true,
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            customerName:custName.trim(),customerPhone:custPhone.trim(),
+            pickupDate:iso,pickupTime:sched.time,
+            items:cart.map(function(i){return{productId:i.productId,name:i.name,prep:i.prep,grams:i.grams,qty:i.qty}})
+          })})
+          .then(function(r){if(r.ok)toast('Encomenda enviada pra loja ✓ (lista também copiada)')})
+          .catch(function(){});
+      })();
       function done(){toast('Encomenda copiada! Abrindo o Instagram da loja…');setTimeout(function(){window.open('https://www.instagram.com/acougue500','_blank')},700)}
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}
       else fallback();
