@@ -153,6 +153,9 @@ h2 em{font-style:normal;color:var(--ouro)}
 .kit ul li::before{content:"— ";color:var(--ouro);font-weight:800}
 .kit .kg{margin:16px 0 4px;font-weight:800;font-size:17px}
 .kit .kg span{color:var(--creme2);font-weight:600;font-size:14px}
+.kit .detail{color:var(--ouro2);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.kit .kit-price{font-family:'Bebas Neue';font-size:42px;line-height:1;color:var(--creme);margin-top:18px}
+.kit .kit-price small{font-family:inherit;font-size:20px;color:var(--ouro2)}
 .kit button{margin-top:16px;width:100%;background:transparent;border:1.5px solid var(--ouro);color:var(--ouro2);
   border-radius:99px;padding:13px;font-weight:800}
 .kit.hot button{background:var(--ouro);color:#191919}
@@ -480,7 +483,7 @@ body.lock{overflow:hidden}
     </article>
     <article class="card reveal" data-product="kit-eco">
       <div class="ph"><img src="/assets/img-4f2d9e0e67f3.webp" alt="Travessa de churrasco com carnes, linguiça e acompanhamentos"><span class="tag ouro">10 bandejas</span></div>
-      <div class="bd"><h3>Kit econômico</h3><p>Dez bandejas sortidas pra resolver a semana inteira.</p>
+      <div class="bd"><h3>Kit econômico</h3><p>6 kg em dez bandejas sortidas pra resolver a semana inteira.</p>
       <div class="buy"><span class="price">R$ 179,90 <small>/kit</small></span><button type="button" class="add">Adicionar</button></div></div>
     </article>
     <article class="card reveal" data-product="picanha">
@@ -503,31 +506,51 @@ body.lock{overflow:hidden}
 
 <!-- KITS -->
 <section id="kits" data-tab="kits"><div class="wrap">
-  <p class="kicker reveal">Sem fazer conta de cabeça</p>
-  <h2 class="reveal">Kit churrasco <em>por pessoa</em></h2>
-  <p class="lead reveal">A regra do churrasqueiro: cerca de 400&nbsp;g de carne por pessoa. Escolha o tamanho da turma que a gente separa tudo no ponto de ir pra brasa.</p>
+  <p class="kicker reveal">Prontos pra retirar</p>
+  <h2 class="reveal">Kits <em>da loja</em></h2>
+  <p class="lead reveal">Os kits do Açougue 500, com preço fechado. Escolha o seu, agende a retirada e garanta com sinal de 50%.</p>
   <div class="kits">
     <article class="kit reveal">
-      <div class="people">5 <small>pessoas</small></div>
-      <h3>Churrasco em família</h3>
-      <ul><li>Picanha ou alcatra</li><li>Linguiça toscana</li><li>Frango temperado</li><li>Pão de alho</li></ul>
-      <p class="kg">≈ 2 kg de carne <span>· ideal pro almoço de domingo</span></p>
-      <button type="button" data-product="kit5">Quero esse kit</button>
-    </article>
-    <article class="kit hot reveal">
-      <span class="hot-tag">Mais pedido</span>
-      <div class="people">10 <small>pessoas</small></div>
-      <h3>Turma reunida</h3>
-      <ul><li>Picanha + costela</li><li>Linguiça e coração</li><li>Frango temperado</li><li>Pão de alho + farofa</li></ul>
-      <p class="kg">≈ 4 kg de carne <span>· ninguém sai com fome</span></p>
-      <button type="button" data-product="kit10">Quero esse kit</button>
+      <p class="detail">R$ 11,65 por pessoa</p>
+      <h3>Kit burguer</h3>
+      <p class="kit-price">R$ 69,90 <small>/kit</small></p>
+      <button type="button" data-product="kit-burguer">Quero esse kit</button>
     </article>
     <article class="kit reveal">
-      <div class="people">20 <small>pessoas</small></div>
-      <h3>Festa de verdade</h3>
-      <ul><li>Costela janela inteira</li><li>Picanha e fraldinha</li><li>Linguiça, coração e frango</li><li>Carvão e acompanhamentos</li></ul>
-      <p class="kg">≈ 8 kg de carne <span>· encomende com antecedência</span></p>
-      <button type="button" data-product="kit20">Quero esse kit</button>
+      <p class="detail">3 kg · 6 bandejas</p>
+      <h3>kit casal 1</h3>
+      <p class="kit-price">R$ 118,00 <small>/kit</small></p>
+      <button type="button" data-product="kit-casal-1">Quero esse kit</button>
+    </article>
+    <article class="kit reveal">
+      <p class="detail">3 kg · 6 bandejas · R$ 16,33 por refeição</p>
+      <h3>kit casal 2</h3>
+      <p class="kit-price">R$ 98,00 <small>/kit</small></p>
+      <button type="button" data-product="kit-casal-2">Quero esse kit</button>
+    </article>
+    <article class="kit reveal">
+      <p class="detail">6 kg · 10 bandejas</p>
+      <h3>Kit econômico</h3>
+      <p class="kit-price">R$ 179,90 <small>/kit</small></p>
+      <button type="button" data-product="kit-eco">Quero esse kit</button>
+    </article>
+    <article class="kit reveal">
+      <p class="detail">3 kg</p>
+      <h3>Kit churrasco</h3>
+      <p class="kit-price">R$ 184,90 <small>/kit</small></p>
+      <button type="button" data-product="kit-churrasco">Quero esse kit</button>
+    </article>
+    <article class="kit reveal">
+      <p class="detail">6 kg · 10 bandejas</p>
+      <h3>Kit semanal</h3>
+      <p class="kit-price">R$ 209,90 <small>/kit</small></p>
+      <button type="button" data-product="kit-semanal">Quero esse kit</button>
+    </article>
+    <article class="kit reveal">
+      <p class="detail">6 kg · 10 bandejas</p>
+      <h3>Kit fitness</h3>
+      <p class="kit-price">R$ 239,90 <small>/kit</small></p>
+      <button type="button" data-product="kit-fitness">Quero esse kit</button>
     </article>
   </div>
 </div></section>
@@ -593,13 +616,13 @@ body.lock{overflow:hidden}
     <button type="button" class="corte reveal" data-product="linguica"><img src="/assets/img-76bd0d7ed46c.jpg" alt=""><span class="info"><h3>Linguiça toscana</h3><span>Entrada obrigatória</span></span><span class="plus">+</span></button>
     <button type="button" class="corte reveal" data-product="frango"><img src="/assets/img-960aa509af14.jpg" alt=""><span class="info"><h3>Frango temperado</h3><span>Temperado da casa</span></span><span class="plus">+</span></button>
     <button type="button" class="corte reveal" data-product="acem"><img src="/assets/img-36b01a88a617.jpg" alt=""><span class="info"><h3>Acém com osso</h3><span>R$ 37,90/kg · panela e refogado</span></span><span class="plus">+</span></button>
+    <button type="button" class="corte reveal" data-product="alcatra"><img src="/assets/img-555f2dfce553.jpg" alt=""><span class="info"><h3>Alcatra miolo</h3><span>R$ 64,90/kg · bifes e grelha</span></span><span class="plus">+</span></button>
   </div>
   <div class="corte-chips reveal">
     <button type="button" class="chip" data-product="prime-rib">+ Prime rib</button>
     <button type="button" class="chip" data-product="tomahawk">+ Tomahawk</button>
     <button type="button" class="chip" data-product="chorizo">+ Bife de chorizo</button>
     <button type="button" class="chip" data-product="fraldinha">+ Fraldinha</button>
-    <button type="button" class="chip" data-product="alcatra">+ Alcatra</button>
     <button type="button" class="chip" data-product="coracao">+ Coração</button>
     <button type="button" class="chip" data-product="defumar">+ Peça p/ defumar</button>
   </div>
@@ -852,9 +875,9 @@ body.lock{overflow:hidden}
       info:['Resfriado','Moída na hora','Panela'],
       desc:'Moída na hora, do seu jeito: fina pro molho, grossa pro hambúrguer caseiro ou já moldada, pronta pra chapa.',
       preps:[['moido','Moída fina'],['moido','Moída grossa'],['hamburguer','Moldada p/ hambúrguer']]},
-    'kit-eco':{name:'Kit econômico',img:'/assets/img-4f2d9e0e67f3.webp',tag:'10 bandejas',unit:true,price:179.90,unitLabel:'kit',
-      info:['10 bandejas','Semana inteira'],
-      desc:'Dez bandejas sortidas pra resolver a semana inteira sem voltar ao açougue. É só escolher quantos kits quer.',
+    'kit-eco':{name:'Kit econômico',img:'/assets/img-4f2d9e0e67f3.webp',tag:'6 kg · 10 bandejas',unit:true,price:179.90,unitLabel:'kit',
+      info:['6 kg','10 bandejas'],
+      desc:'Kit econômico de 6 kg, com dez bandejas sortidas pra resolver a semana inteira. É só escolher quantos kits quer.',
       preps:[]},
     'picanha':{name:'Picanha',img:'/assets/img-892968f0a332.jpg',tag:'Estrela da grelha',priceKg:null,
       info:['Resfriado','Grelha','Churrasco'],
@@ -888,8 +911,8 @@ body.lock{overflow:hidden}
     'fraldinha':{name:'Fraldinha',img:'/assets/img-36b01a88a617.jpg',tag:'Suculenta',priceKg:null,
       info:['Resfriado','Grelha'],desc:'Suculenta e cheia de sabor, ótima fatiada contra a fibra depois de sair da brasa.',
       preps:[['inteiro','Inteira'],['fatiado','Fatiada'],['picado','Picada'],['moido','Moída']]},
-    'alcatra':{name:'Alcatra',img:'/assets/img-555f2dfce553.jpg',tag:'Versátil',priceKg:null,
-      info:['Resfriado','Grelha','Panela'],desc:'A versátil do balcão: vira bife do dia a dia, picadinho, moída ou vai inteira pra brasa.',
+    'alcatra':{name:'Alcatra miolo',img:'/assets/img-555f2dfce553.jpg',tag:'Bifes e grelha',priceKg:64.90,
+      info:['Resfriado','Grelha','Panela'],desc:'Miolo da alcatra pra bifes macios, grelha, picadinho ou moída. Escolha o preparo e o peso em gramas ou kg.',
       preps:[['bifes','Em bifes'],['inteiro','Inteira'],['fatiado','Fatiada'],['picado','Picado'],['moido','Moída']]},
     'coracao':{name:'Coração de frango',img:'/assets/img-960aa509af14.jpg',tag:'No espeto',priceKg:null,
       info:['Resfriado','Grelha'],desc:'Clássico do churrasco brasileiro. Inteiro, picado ou já no espeto, pronto pra brasa.',
@@ -897,15 +920,24 @@ body.lock{overflow:hidden}
     'defumar':{name:'Peça inteira p/ defumar',img:'/assets/img-d5289589baf2.webp',tag:'Defumação',priceKg:null,
       info:['Resfriado','Defumador'],desc:'Peça inteira pra defumar sem pressa, do seu tamanho. O açougueiro separa a melhor do balcão pra você.',
       preps:[['inteiro','Inteira'],['fatiado','Fatiada'],['picado','Picada']]},
-    'kit5':{name:'Kit churrasco p/ 5 pessoas',img:'/assets/img-4f2d9e0e67f3.webp',tag:'≈ 2 kg de carne',unit:true,price:null,unitLabel:'kit',
-      info:['Picanha ou alcatra','Linguiça','Frango','Pão de alho'],
-      desc:'Churrasco em família: cerca de 2 kg de carne, ideal pro almoço de domingo. Escolha quantos kits quer.',preps:[]},
-    'kit10':{name:'Kit churrasco p/ 10 pessoas',img:'/assets/img-555f2dfce553.jpg',tag:'Mais pedido · ≈ 4 kg',unit:true,price:null,unitLabel:'kit',
-      info:['Picanha + costela','Linguiça e coração','Frango','Pão de alho + farofa'],
-      desc:'Turma reunida: cerca de 4 kg de carne e ninguém sai com fome. Escolha quantos kits quer.',preps:[]},
-    'kit20':{name:'Kit churrasco p/ 20 pessoas',img:'/assets/img-892968f0a332.jpg',tag:'≈ 8 kg de carne',unit:true,price:null,unitLabel:'kit',
-      info:['Costela janela','Picanha e fraldinha','Linguiça, coração e frango','Carvão e acompanhamentos'],
-      desc:'Festa de verdade: cerca de 8 kg de carne. Encomende com antecedência e retire tudo separado.',preps:[]}
+    'kit-burguer':{name:'Kit burguer',img:'/assets/img-abad36d09221.jpg',tag:'R$ 11,65 por pessoa',unit:true,price:69.90,unitLabel:'kit',
+      info:['R$ 11,65 por pessoa'],
+      desc:'Kit burguer da loja, pronto pra sua noite de hambúrguer. Escolha quantos kits quer.',preps:[]},
+    'kit-casal-1':{name:'kit casal 1',img:'/assets/img-4f2d9e0e67f3.webp',tag:'3 kg · 6 bandejas',unit:true,price:118.00,unitLabel:'kit',
+      info:['3 kg','6 bandejas'],
+      desc:'kit casal 1 de 3 kg, com seis bandejas. Escolha quantos kits quer.',preps:[]},
+    'kit-casal-2':{name:'kit casal 2',img:'/assets/img-960aa509af14.jpg',tag:'3 kg · 6 bandejas',unit:true,price:98.00,unitLabel:'kit',
+      info:['3 kg','6 bandejas','R$ 16,33 por refeição'],
+      desc:'kit casal 2 de 3 kg, com seis bandejas. Escolha quantos kits quer.',preps:[]},
+    'kit-churrasco':{name:'Kit churrasco',img:'/assets/img-892968f0a332.jpg',tag:'3 kg',unit:true,price:184.90,unitLabel:'kit',
+      info:['3 kg'],
+      desc:'Kit churrasco de 3 kg da loja, pronto pra brasa. Escolha quantos kits quer.',preps:[]},
+    'kit-semanal':{name:'Kit semanal',img:'/assets/img-4f2d9e0e67f3.webp',tag:'6 kg · 10 bandejas',unit:true,price:209.90,unitLabel:'kit',
+      info:['6 kg','10 bandejas'],
+      desc:'Kit semanal de 6 kg, com dez bandejas pra semana. Escolha quantos kits quer.',preps:[]},
+    'kit-fitness':{name:'Kit fitness',img:'/assets/img-7538be3f08d9.jpg',tag:'6 kg · 10 bandejas',unit:true,price:239.90,unitLabel:'kit',
+      info:['6 kg','10 bandejas'],
+      desc:'Kit fitness de 6 kg, com dez bandejas. Escolha quantos kits quer.',preps:[]}
   };
   function fmtWeight(g){
     if(g<1000)return g+' g';
