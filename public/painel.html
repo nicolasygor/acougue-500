@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/img-7f201df66238.jpg">
+<title>Painel do dono — Açougue 500</title>
+<style>
+:root{
+  --carvao:#131313; --carvao2:#1c1c1c; --carvao3:#262626;
+  --ouro:#feda87; --ouro2:#ffe9b3; --creme:#f7f0df; --creme2:#b9b3a6;
+  --linha:rgba(254,218,135,.22); --ok:#39d98a; --erro:#ff8a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:clip}
+body{background:var(--carvao);color:var(--creme);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  overflow-x:clip;min-height:100svh}
+button{font:inherit;cursor:pointer;min-height:48px}
+input,select{font:inherit;color:var(--creme);background:var(--carvao3);border:1.5px solid var(--linha);
+  border-radius:14px;padding:14px;width:100%;min-height:52px}
+input:focus,select:focus{outline:2px solid var(--ouro);outline-offset:1px}
+label{font-weight:700;font-size:14px;color:var(--creme2);display:block;margin:14px 0 6px}
+.logo-img{border-radius:50%;object-fit:cover;background:#000;border:2px solid rgba(254,218,135,.55);
+  box-shadow:0 0 0 5px rgba(254,218,135,.10),0 18px 50px rgba(0,0,0,.65)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-weight:800;font-size:17px;
+  background:var(--ouro);color:#191919;transition:transform .15s ease,opacity .15s ease}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55}
+.btn-ghost{background:transparent;color:var(--ouro2);border:1.5px solid var(--linha)}
+.msg{display:none;border-radius:14px;padding:13px 15px;margin-top:16px;font-weight:600;line-height:1.4}
+.msg.erro{display:block;background:rgba(255,138,122,.13);border:1px solid rgba(255,138,122,.45);color:#ffc4ba}
+.msg.ok{display:block;background:rgba(57,217,138,.12);border:1px solid rgba(57,217,138,.4);color:#b9f4d4}
+
+/* ---------- login ---------- */
+#loginView{min-height:100svh;display:grid;place-items:center;padding:24px 18px}
+.login-box{width:100%;max-width:400px;text-align:center;animation:sobe .45s ease both}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.login-box .logo-img{width:112px;height:112px;margin:0 auto}
+.login-box h1{font-size:28px;margin-top:18px;letter-spacing:.01em}
+.login-box .sub{color:var(--creme2);margin-top:4px;font-weight:600}
+.login-box form{text-align:left;margin-top:10px}
+.login-box .btn{margin-top:20px}
+.login-box .troca{margin-top:12px}
+.termos{display:flex;gap:10px;align-items:flex-start;margin-top:18px;text-align:left;
+  font-size:14px;color:var(--creme2);line-height:1.45;font-weight:500}
+.termos input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--ouro);margin-top:1px}
+
+/* ---------- painel ---------- */
+#panelView{display:none;max-width:760px;margin:0 auto;
+  padding:18px 16px calc(104px + env(safe-area-inset-bottom,0px))}
+.topo{display:flex;align-items:center;gap:12px}
+.topo .logo-img{width:52px;height:52px;flex:none}
+.topo b{font-size:19px;display:block;line-height:1.15}
+.topo span{color:var(--creme2);font-size:13.5px;font-weight:600}
+.topo .sair{margin-left:auto;background:transparent;border:1.5px solid var(--linha);color:var(--ouro2);
+  border-radius:99px;padding:9px 16px;font-weight:800;min-height:44px}
+.tela{display:none;animation:sobe .35s ease both}
+.tela.on{display:block}
+.tela h2{font-size:24px;margin:22px 0 4px}
+.tela .lead{color:var(--creme2);font-weight:600;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.stat{background:linear-gradient(180deg,var(--carvao3),var(--carvao2));border:1px solid var(--linha);
+  border-radius:20px;padding:18px}
+.stat b{font-size:36px;color:var(--ouro);display:block;line-height:1}
+.stat span{color:var(--creme2);font-weight:700;font-size:13.5px}
+.card{background:var(--carvao2);border:1px solid rgba(247,240,223,.09);border-radius:20px;
+  padding:16px;margin-bottom:12px}
+.card .cab{display:flex;align-items:flex-start;gap:10px}
+.card .cab b{font-size:17px}
+.card .cab .quando{color:var(--creme2);font-size:13.5px;font-weight:600;display:block;margin-top:2px}
+.pill{margin-left:auto;flex:none;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:800;
+  border:1.5px solid var(--linha);color:var(--ouro2)}
+.pill.nova{background:var(--ouro);color:#191919;border-color:var(--ouro)}
+.pill.confirmada{color:#b9f4d4;border-color:rgba(57,217,138,.5)}
+.pill.pronta{color:#b9f4d4;border-color:rgba(57,217,138,.5);background:rgba(57,217,138,.12)}
+.pill.retirada,.pill.cancelada{color:var(--creme2)}
+.itens{list-style:none;margin:12px 0;color:var(--creme);line-height:1.55;font-size:15px}
+.itens li::before{content:"• ";color:var(--ouro);font-weight:800}
+.valores{border-top:1px dashed var(--linha);padding-top:10px;display:grid;gap:4px;font-size:15px}
+.valores .row{display:flex;justify-content:space-between}
+.valores .sinal b{color:var(--ouro)}
+.acoes{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.acoes button,.acoes a{flex:1;min-width:130px;text-align:center;text-decoration:none;border-radius:14px;
+  padding:13px 10px;font-weight:800;font-size:15px;min-height:48px;display:grid;place-items:center}
+.acoes .principal{background:var(--ouro);color:#191919;border:0}
+.acoes .zap{background:transparent;border:1.5px solid rgba(57,217,138,.55);color:#b9f4d4}
+.acoes .cancelar{background:transparent;border:1.5px solid rgba(255,138,122,.4);color:#ffc4ba}
+.vazio{color:var(--creme2);font-weight:600;text-align:center;padding:34px 16px;
+  border:1.5px dashed var(--linha);border-radius:20px;line-height:1.5}
+.grupo{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);
+  margin:24px 0 12px;font-weight:800}
+.prod .linha{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.prod .linha2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:4px}
+.prod label{margin-top:10px}
+.switch{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px;
+  padding:14px 4px;min-height:52px}
+.switch input{width:24px;height:24px;min-height:24px;accent-color:var(--ouro)}
+.prod .salvar{margin-top:14px}
+.prod.pausado{opacity:.55}
+.dica{color:var(--creme2);font-size:13.5px;font-weight:600;margin-top:6px;line-height:1.45}
+.link-loja .link-url{word-break:break-all;background:var(--carvao3);border:1.5px dashed var(--linha);
+  border-radius:14px;padding:13px 15px;font-weight:800;color:var(--ouro2);margin:10px 0 12px}
+.link-loja .titulo{font-size:17px;font-weight:800}
+.link-acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.link-acoes button,.link-acoes a{text-align:center;text-decoration:none;border-radius:14px;
+  padding:13px 10px;font-weight:800;font-size:15px;min-height:48px;display:grid;place-items:center}
+.link-acoes .principal{background:var(--ouro);color:#191919;border:0}
+.link-acoes .ghost{background:transparent;border:1.5px solid var(--linha);color:var(--ouro2)}
+.stat b.dinheiro{font-size:25px;padding:5px 0}
+.grafico{display:flex;align-items:flex-end;gap:5px;height:104px;margin-top:8px}
+.grafico .col{flex:1;display:grid;gap:5px;justify-items:center;align-content:end;height:100%}
+.grafico .barra{width:100%;max-width:26px;background:linear-gradient(180deg,var(--ouro2),var(--ouro));
+  border-radius:7px 7px 3px 3px;min-height:4px}
+.grafico .col span{font-size:11px;color:var(--creme2);font-weight:700}
+.top-lista{list-style:none;display:grid;gap:10px}
+.top-lista li{display:flex;gap:10px;align-items:baseline}
+.top-lista .nome{font-weight:700}
+.top-lista .det{color:var(--creme2);font-size:13.5px;font-weight:600}
+.top-lista .valor{margin-left:auto;font-weight:800;color:var(--ouro);white-space:nowrap}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(19,19,19,.94);backdrop-filter:blur(10px);border-top:1px solid var(--linha);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.bottombar button{background:transparent;border:0;color:var(--creme2);font-weight:800;font-size:13px;
+  border-radius:14px;padding:8px 2px;display:grid;gap:2px;place-items:center;min-height:56px}
+.bottombar button .ico{font-size:20px;line-height:1}
+.bottombar button.on{color:var(--ouro);background:rgba(254,218,135,.1)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / CADASTRO DO DONO -->
+<main id="loginView">
+  <div class="login-box">
+    <img class="logo-img" src="/assets/img-7f201df66238.jpg" alt="Logo do Açougue 500">
+    <h1>Açougue 500</h1>
+    <p class="sub" id="loginSub">Painel do dono</p>
+    <form id="authForm" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <label class="termos" id="termosRow" hidden>
+        <input type="checkbox" id="termos">
+        <span>Li e aceito os Termos de uso e a Privacidade desta demonstração: a conta é só do dono da loja, os dados das encomendas ficam guardados para organizar as retiradas e não são vendidos nem usados para propaganda.</span>
+      </label>
+      <button class="btn" id="authBtn" type="submit">Entrar</button>
+      <button class="btn btn-ghost troca" id="trocaBtn" type="button">Criar conta do dono</button>
+      <div class="msg" id="authMsg" role="alert"></div>
+    </form>
+  </div>
+</main>
+
+<!-- PAINEL -->
+<main id="panelView">
+  <div class="topo">
+    <img class="logo-img" src="/assets/img-7f201df66238.jpg" alt="Logo do Açougue 500">
+    <div><b>Açougue 500</b><span id="ownerEmail">Painel do dono</span></div>
+    <button class="sair" id="logoutBtn" type="button">Sair</button>
+  </div>
+
+  <section class="tela on" id="tela-inicio">
+    <h2>Início</h2>
+    <p class="lead">Suas encomendas de hoje e as próximas.</p>
+    <div class="card link-loja"></div>
+    <div class="stats">
+      <div class="stat"><b id="statHoje">–</b><span>retiradas hoje</span></div>
+      <div class="stat"><b id="statNovas">–</b><span>aguardando confirmação</span></div>
+    </div>
+    <p class="grupo">Compras online</p>
+    <div id="metricasBox"><div class="vazio">Carregando métricas…</div></div>
+    <div id="inicioLista"></div>
+  </section>
+
+  <section class="tela" id="tela-encomendas">
+    <h2>Encomendas</h2>
+    <p class="lead">Confirme, prepare e marque a retirada.</p>
+    <div id="encomendasLista"></div>
+  </section>
+
+  <section class="tela" id="tela-produtos">
+    <h2>Produtos</h2>
+    <p class="lead">Preço vazio = “preço do dia”, você confirma na encomenda.</p>
+    <div id="produtosLista"></div>
+  </section>
+
+  <section class="tela" id="tela-loja">
+    <h2>Loja</h2>
+    <p class="lead">WhatsApp, horários de retirada e sinal.</p>
+    <div class="card link-loja"></div>
+    <form id="lojaForm" class="card">
+      <label for="lojaWhats">WhatsApp da loja</label>
+      <input id="lojaWhats" type="tel" inputmode="tel" placeholder="(41) 99999-9999" autocomplete="tel">
+      <label for="lojaHorarios">Horários de retirada (separados por vírgula)</label>
+      <input id="lojaHorarios" type="text" placeholder="08:30, 10:00, 11:30">
+      <label for="lojaSinal">Sinal para garantir (%)</label>
+      <input id="lojaSinal" type="number" min="0" max="100" step="1" inputmode="numeric">
+      <button class="btn" type="submit" style="margin-top:20px">Salvar</button>
+      <div class="msg" id="lojaMsg" role="alert"></div>
+    </form>
+  </section>
+
+  <nav class="bottombar" aria-label="Painel">
+    <button type="button" class="on" data-tela="inicio"><span class="ico">⌂</span>Início</button>
+    <button type="button" data-tela="encomendas"><span class="ico">🧾</span>Encomendas</button>
+    <button type="button" data-tela="produtos"><span class="ico">🥩</span>Produtos</button>
+    <button type="button" data-tela="loja"><span class="ico">⚙</span>Loja</button>
+  </nav>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(v){return v==null?'—':'R$ '+Number(v).toFixed(2).replace('.',',')}
+function fmtPeso(g){return g<1000?g+' g':(g/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'').replace('.',',')+' kg'}
+function api(path,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({'Content-Type':'application/json','X-Acougue-Panel':'1'},opts.headers||{});
+  if(opts.body&&typeof opts.body!=='string')opts.body=JSON.stringify(opts.body);
+  return fetch(path,opts).then(function(r){
+    return r.json().catch(function(){return{}}).then(function(data){
+      if(!r.ok)throw new Error(data.error||'Algo deu errado. Tente de novo.');
+      return data;
+    });
+  });
+}
+function showMsg(el,texto,tipo){el.textContent=texto;el.className='msg '+tipo}
+
+/* ---------- login / cadastro ---------- */
+var modo='login'; /* 'login' | 'register' */
+var status={registrationOpen:false,ownerConfigured:false,ownerExists:false};
+function renderAuth(){
+  var reg=modo==='register';
+  $('#loginSub').textContent=reg?'Criar a conta do dono':'Painel do dono';
+  $('#authBtn').textContent=reg?'Criar conta':'Entrar';
+  $('#password').autocomplete=reg?'new-password':'current-password';
+  $('#termosRow').hidden=!reg;
+  var troca=$('#trocaBtn');
+  if(reg){troca.textContent='Já tenho conta — entrar';troca.hidden=false}
+  else if(status.registrationOpen){troca.textContent='Criar conta do dono';troca.hidden=false}
+  else troca.hidden=true;
+  if(!reg&&!status.ownerConfigured&&!status.ownerExists){
+    showMsg($('#authMsg'),'Cadastro fechado por enquanto: o e-mail do dono ainda não foi configurado.','erro');
+  }
+}
+$('#trocaBtn').onclick=function(){
+  modo=modo==='login'?'register':'login';
+  $('#authMsg').className='msg';
+  renderAuth();
+};
+$('#authForm').onsubmit=function(e){
+  e.preventDefault();
+  var btn=$('#authBtn');btn.disabled=true;
+  var payload={email:$('#email').value.trim(),password:$('#password').value};
+  if(modo==='register')payload.termsAccepted=$('#termos').checked;
+  api(modo==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',body:payload})
+    .then(function(){return entrarNoPainel()})
+    .catch(function(err){showMsg($('#authMsg'),err.message,'erro')})
+    .then(function(){btn.disabled=false});
+};
+$('#logoutBtn').onclick=function(){
+  api('/api/auth/logout',{method:'POST',body:{}}).catch(function(){}).then(function(){
+    location.reload();
+  });
+};
+
+/* ---------- navegação ---------- */
+document.querySelectorAll('.bottombar button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.bottombar button').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.querySelectorAll('.tela').forEach(function(t){
+      t.classList.toggle('on',t.id==='tela-'+b.dataset.tela)});
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(b.dataset.tela==='inicio')carregarInicio();
+    if(b.dataset.tela==='encomendas')carregarEncomendas();
+  };
+});
+
+/* ---------- link da loja (igual ao painel da Sara) ---------- */
+function renderLinkLoja(){
+  var url=location.origin+'/';
+  var texto='Peça pelo site do Açougue 500: '+url;
+  document.querySelectorAll('.link-loja').forEach(function(box){
+    box.innerHTML='<p class="titulo">Link da sua loja</p>'+
+      '<p class="dica">Manda esse link pros clientes comprarem online direto.</p>'+
+      '<div class="link-url">'+esc(url)+'</div>'+
+      '<div class="link-acoes">'+
+      '<button type="button" class="principal" data-acao="copiar">⧉ Copiar link</button>'+
+      '<button type="button" class="ghost" data-acao="compartilhar">↗ Compartilhar meu link</button>'+
+      '<a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text='+
+        encodeURIComponent(texto)+'">💬 Mandar no WhatsApp</a>'+
+      '<a class="ghost" href="/">Ver como cliente</a></div>'+
+      '<div class="msg" role="status"></div>';
+    var msg=box.querySelector('.msg');
+    function copiou(){showMsg(msg,'Link copiado ✓','ok')}
+    function copiar(){
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        return navigator.clipboard.writeText(url).then(copiou).catch(function(){copiarReserva()});
+      copiarReserva();
+    }
+    function copiarReserva(){
+      var ta=document.createElement('textarea');
+      ta.value=url;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');copiou()}
+      catch(e){showMsg(msg,'Segure no link acima para copiar.','erro')}
+      ta.remove();
+    }
+    box.querySelector('[data-acao="copiar"]').onclick=copiar;
+    box.querySelector('[data-acao="compartilhar"]').onclick=function(){
+      if(navigator.share)
+        navigator.share({title:'Açougue 500',text:'Peça pelo site do Açougue 500',url:url})
+          .catch(function(){});
+      else copiar();
+    };
+  });
+}
+
+/* ---------- métricas de compras online ---------- */
+function statBox(valor,rotulo,dinheiro){
+  return '<div class="stat"><b'+(dinheiro?' class="dinheiro"':'')+'>'+esc(valor)+
+    '</b><span>'+esc(rotulo)+'</span></div>';
+}
+function carregarMetricas(){
+  return api('/api/panel/metrics').then(function(d){
+    var m=d.metrics,box=$('#metricasBox');
+    if(!m.totalOrders){
+      box.innerHTML='<div class="vazio">Nenhuma compra online ainda.<br>'+
+        'Cada encomenda feita pelo link da loja conta aqui.</div>';
+      return;
+    }
+    var max=Math.max.apply(null,m.daily.map(function(x){return x.orders}).concat([1]));
+    var grafico='<div class="card"><b>Compras nos últimos 14 dias</b><div class="grafico">'+
+      m.daily.map(function(x){
+        var dia=x.date.slice(8,10);
+        return '<div class="col" title="'+esc(x.date)+' · '+x.orders+' compra(s) · '+fmt(x.revenue)+'">'+
+          '<div class="barra" style="height:'+Math.max(4,Math.round(x.orders/max*76))+'px"></div>'+
+          '<span>'+dia+'</span></div>';
+      }).join('')+'</div></div>';
+    var top=m.topProducts.length
+      ? '<div class="card"><b>Mais comprados online</b><ul class="top-lista" style="margin-top:12px">'+
+        m.topProducts.map(function(p){
+          var det=p.orders+(p.orders===1?' compra':' compras')+
+            (p.grams?' · '+fmtPeso(p.grams):'')+(p.qty?' · '+p.qty+' un':'');
+          return '<li><div><span class="nome">'+esc(p.name)+'</span><br>'+
+            '<span class="det">'+esc(det)+'</span></div>'+
+            '<span class="valor">'+fmt(p.revenue)+'</span></li>';
+        }).join('')+'</ul></div>'
+      : '';
+    box.innerHTML=
+      '<div class="stats">'+
+      statBox(m.today.orders,'compras hoje')+
+      statBox(m.last7Days.orders,'compras em 7 dias')+
+      statBox(m.month.orders,'compras este mês')+
+      statBox(m.validOrders,'compras no total')+
+      statBox(fmt(m.month.revenue),'valor este mês',true)+
+      statBox(fmt(m.revenue),'valor total online',true)+
+      statBox(m.averageTicket==null?'—':fmt(m.averageTicket),'ticket médio',true)+
+      statBox(fmt(m.depositExpected),'sinal a receber',true)+
+      '</div>'+
+      '<p class="dica" style="margin:-4px 0 14px">Retiradas: '+m.completedOrders+
+      ' · Canceladas: '+m.cancelledOrders+
+      (m.unpricedOrders?' · '+m.unpricedOrders+' com item de preço do dia (valor entra depois de confirmar)':'')+
+      '. Valor soma só itens com preço; cancelada não conta.</p>'+
+      grafico+top;
+  }).catch(function(){
+    $('#metricasBox').innerHTML='<div class="vazio">Não consegui carregar as métricas agora.</div>';
+  });
+}
+
+/* ---------- encomendas ---------- */
+var STATUS_LABEL={nova:'Nova',confirmada:'Confirmada',pronta:'Pronta p/ retirada',
+  retirada:'Retirada',cancelada:'Cancelada'};
+var PROXIMO={nova:['confirmada','Confirmar encomenda'],
+  confirmada:['pronta','Marcar como pronta'],
+  pronta:['retirada','Marcar retirada']};
+function quando(o){
+  var d=new Date(o.pickupDate+'T12:00:00');
+  var hoje=new Date();hoje.setHours(12,0,0,0);
+  var diff=Math.round((d-hoje)/86400000);
+  var dia=diff===0?'Hoje':diff===1?'Amanhã':
+    d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+  return dia+' · '+o.pickupTime;
+}
+function itemTexto(i){
+  if(i.grams!=null)return i.name+(i.prep?' — '+i.prep.toLowerCase():'')+' · '+fmtPeso(i.grams)+
+    (i.lineTotal!=null?' — '+fmt(i.lineTotal):' (preço do dia)');
+  return i.qty+'x '+i.name+(i.lineTotal!=null?' — '+fmt(i.lineTotal):' (preço a confirmar)');
+}
+function zapLink(o){
+  var digitos=String(o.customerPhone||'').replace(/\D/g,'');
+  if(digitos.length<10)return '';
+  if(digitos.length<=11)digitos='55'+digitos;
+  var linhas=['Olá'+(o.customerName?', '+o.customerName:'')+'! Aqui é do Açougue 500. 🥩',
+    'Sua encomenda para '+quando(o).toLowerCase()+' está '+STATUS_LABEL[o.status].toLowerCase()+'.'];
+  if(o.deposit!=null&&o.status==='nova')
+    linhas.push('Pra garantir, o sinal de '+o.depositPercent+'% é '+fmt(o.deposit)+'. Posso te passar a chave Pix?');
+  return 'https://wa.me/'+digitos+'?text='+encodeURIComponent(linhas.join('\n'));
+}
+function cardEncomenda(o,comAcoes){
+  var zap=zapLink(o);
+  var prox=PROXIMO[o.status];
+  var html='<article class="card"><div class="cab"><div><b>'+
+    esc(o.customerName||'Cliente sem nome')+'</b><span class="quando">Retirada: '+esc(quando(o))+
+    '</span></div><span class="pill '+o.status+'">'+STATUS_LABEL[o.status]+'</span></div>'+
+    '<ul class="itens">'+o.items.map(function(i){return '<li>'+esc(itemTexto(i))+'</li>'}).join('')+'</ul>';
+  if(o.note)html+='<p class="dica">Obs.: '+esc(o.note)+'</p>';
+  html+='<div class="valores">'+
+    '<div class="row"><span>Total'+(o.hasUnpriced?' (itens com preço)':'')+'</span><b>'+fmt(o.total)+'</b></div>'+
+    '<div class="row sinal"><span>Sinal de '+o.depositPercent+'%</span><b>'+
+      (o.deposit!=null?fmt(o.deposit):'a confirmar')+'</b></div></div>';
+  if(comAcoes&&(prox||zap)){
+    html+='<div class="acoes">';
+    if(prox)html+='<button type="button" class="principal" data-status="'+prox[0]+'" data-id="'+o.id+'">'+prox[1]+'</button>';
+    if(zap)html+='<a class="zap" target="_blank" rel="noopener" href="'+zap+'">WhatsApp do cliente</a>';
+    if(o.status!=='retirada'&&o.status!=='cancelada')
+      html+='<button type="button" class="cancelar" data-status="cancelada" data-id="'+o.id+'">Cancelar</button>';
+    html+='</div>';
+  }
+  return html+'</article>';
+}
+function ligarAcoes(container,recarregar){
+  container.querySelectorAll('[data-status]').forEach(function(b){
+    b.onclick=function(){
+      b.disabled=true;
+      api('/api/panel/orders/'+b.dataset.id,{method:'PATCH',body:{status:b.dataset.status}})
+        .then(recarregar)
+        .catch(function(err){alert(err.message);b.disabled=false});
+    };
+  });
+}
+function carregarInicio(){
+  carregarMetricas();
+  return api('/api/panel/overview').then(function(d){
+    $('#statHoje').textContent=d.todayCount;
+    $('#statNovas').textContent=d.awaitingCount;
+    var box=$('#inicioLista');
+    box.innerHTML=d.upcoming.length
+      ? '<p class="grupo">Próximas retiradas</p>'+d.upcoming.map(function(o){return cardEncomenda(o,true)}).join('')
+      : '<div class="vazio">Nenhuma encomenda próxima.<br>Quando um cliente agendar pela página, aparece aqui.</div>';
+    ligarAcoes(box,carregarInicio);
+  }).catch(function(){});
+}
+function carregarEncomendas(){
+  return api('/api/panel/orders').then(function(d){
+    var box=$('#encomendasLista');
+    box.innerHTML=d.orders.length
+      ? d.orders.map(function(o){return cardEncomenda(o,true)}).join('')
+      : '<div class="vazio">Nenhuma encomenda ainda.</div>';
+    ligarAcoes(box,carregarEncomendas);
+  }).catch(function(){});
+}
+
+/* ---------- produtos ---------- */
+function cardProduto(p){
+  return '<article class="card prod'+(p.active?'':' pausado')+'" data-id="'+p.id+'">'+
+    '<label>Nome</label><input class="p-nome" value="'+esc(p.name)+'" maxlength="80">'+
+    '<div class="linha"><div><label>Preço (R$)</label>'+
+    '<input class="p-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="preço do dia" value="'+
+      (p.price==null?'':p.price)+'"></div>'+
+    '<div><label>Unidade</label><select class="p-unidade">'+
+      '<option value="kg"'+(p.unit==='kg'?' selected':'')+'>por kg</option>'+
+      '<option value="un"'+(p.unit==='un'?' selected':'')+'>por unidade</option></select></div></div>'+
+    '<div class="linha2"><label class="switch"><input type="checkbox" class="p-ativo"'+
+      (p.active?' checked':'')+'> Ativo na loja</label></div>'+
+    '<button type="button" class="btn salvar">Salvar</button>'+
+    '<div class="msg"></div></article>';
+}
+function carregarProdutos(){
+  return api('/api/panel/products').then(function(d){
+    var kits=d.products.filter(function(p){return p.category==='kit'});
+    var cortes=d.products.filter(function(p){return p.category!=='kit'});
+    var box=$('#produtosLista');
+    box.innerHTML='<p class="grupo">Kits</p>'+kits.map(cardProduto).join('')+
+      '<p class="grupo">Cortes</p>'+cortes.map(cardProduto).join('');
+    box.querySelectorAll('.prod').forEach(function(card){
+      card.querySelector('.salvar').onclick=function(){
+        var btn=this,msg=card.querySelector('.msg');
+        var preco=card.querySelector('.p-preco').value;
+        btn.disabled=true;
+        api('/api/panel/products/'+card.dataset.id,{method:'PATCH',body:{
+          name:card.querySelector('.p-nome').value,
+          price:preco===''?null:Number(preco),
+          unit:card.querySelector('.p-unidade').value,
+          active:card.querySelector('.p-ativo').checked
+        }}).then(function(){
+          card.classList.toggle('pausado',!card.querySelector('.p-ativo').checked);
+          showMsg(msg,'Salvo ✓','ok');
+        }).catch(function(err){showMsg(msg,err.message,'erro')})
+        .then(function(){btn.disabled=false});
+      };
+    });
+  }).catch(function(){});
+}
+
+/* ---------- loja ---------- */
+function carregarLoja(){
+  return api('/api/panel/store').then(function(d){
+    $('#lojaWhats').value=d.store.whatsapp||'';
+    $('#lojaHorarios').value=(d.store.pickupTimes||[]).join(', ');
+    $('#lojaSinal').value=d.store.depositPercent;
+  }).catch(function(){});
+}
+$('#lojaForm').onsubmit=function(e){
+  e.preventDefault();
+  var horarios=$('#lojaHorarios').value.split(',').map(function(s){return s.trim()}).filter(Boolean);
+  api('/api/panel/store',{method:'PUT',body:{
+    whatsapp:$('#lojaWhats').value,
+    pickupTimes:horarios,
+    depositPercent:Number($('#lojaSinal').value)
+  }}).then(function(){showMsg($('#lojaMsg'),'Salvo ✓','ok')})
+    .catch(function(err){showMsg($('#lojaMsg'),err.message,'erro')});
+};
+
+/* ---------- início ---------- */
+function entrarNoPainel(){
+  return api('/api/auth/status').then(function(s){
+    status=s;
+    if(s.authenticated){
+      $('#ownerEmail').textContent=s.email||'Painel do dono';
+      $('#loginView').style.display='none';
+      $('#panelView').style.display='block';
+      renderLinkLoja();
+      carregarInicio();carregarProdutos();carregarLoja();
+    }else{
+      $('#loginView').style.display='grid';
+      $('#panelView').style.display='none';
+      renderAuth();
+    }
+  });
+}
+entrarNoPainel().catch(function(){renderAuth()});
+})();
+</script>
+</body>
+</html>
