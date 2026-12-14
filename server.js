@@ -56,13 +56,16 @@ const SEED_PRODUCTS = [
   { id: 'tomahawk',  name: 'Tomahawk',                 category: 'corte', unit: 'kg', price: null,   active: true },
   { id: 'chorizo',   name: 'Bife de chorizo',          category: 'corte', unit: 'kg', price: null,   active: true },
   { id: 'fraldinha', name: 'Fraldinha',                category: 'corte', unit: 'kg', price: null,   active: true },
-  { id: 'alcatra',   name: 'Alcatra',                  category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'alcatra',   name: 'Alcatra miolo',            category: 'corte', unit: 'kg', price: 64.90,  active: true },
   { id: 'coracao',   name: 'Coração de frango',        category: 'corte', unit: 'kg', price: null,   active: true },
   { id: 'defumar',   name: 'Peça inteira p/ defumar',  category: 'corte', unit: 'kg', price: null,   active: true },
+  { id: 'kit-burguer', name: 'Kit burguer',            category: 'kit',   unit: 'un', price: 69.90,  active: true },
+  { id: 'kit-casal-1', name: 'kit casal 1',            category: 'kit',   unit: 'un', price: 118.00, active: true },
+  { id: 'kit-casal-2', name: 'kit casal 2',            category: 'kit',   unit: 'un', price: 98.00,  active: true },
   { id: 'kit-eco',   name: 'Kit econômico',            category: 'kit',   unit: 'un', price: 179.90, active: true },
-  { id: 'kit5',      name: 'Kit churrasco p/ 5 pessoas',  category: 'kit', unit: 'un', price: null,  active: true },
-  { id: 'kit10',     name: 'Kit churrasco p/ 10 pessoas', category: 'kit', unit: 'un', price: null,  active: true },
-  { id: 'kit20',     name: 'Kit churrasco p/ 20 pessoas', category: 'kit', unit: 'un', price: null,  active: true },
+  { id: 'kit-churrasco', name: 'Kit churrasco',        category: 'kit',   unit: 'un', price: 184.90, active: true },
+  { id: 'kit-semanal', name: 'Kit semanal',            category: 'kit',   unit: 'un', price: 209.90, active: true },
+  { id: 'kit-fitness', name: 'Kit fitness',            category: 'kit',   unit: 'un', price: 239.90, active: true },
 ];
 
 function defaultData() {
@@ -79,6 +82,39 @@ function defaultData() {
   };
 }
 
+// Bancos já criados não recebem produtos novos só pelo seed. Esta migração
+// acrescenta os itens que faltam sem desfazer edições/pausas do dono e troca
+// os kits provisórios antigos pelos kits reais da loja.
+const LEGACY_SEED_KITS = new Map([
+  ['kit5', 'Kit churrasco p/ 5 pessoas'],
+  ['kit10', 'Kit churrasco p/ 10 pessoas'],
+  ['kit20', 'Kit churrasco p/ 20 pessoas'],
+]);
+
+function migrateProducts(savedProducts) {
+  const byId = new Map();
+  for (const product of savedProducts) {
+    if (!product || typeof product !== 'object' || typeof product.id !== 'string') continue;
+    if (LEGACY_SEED_KITS.get(product.id) === product.name && product.price == null) continue;
+    if (!byId.has(product.id)) byId.set(product.id, { ...product });
+  }
+
+  const alcatra = byId.get('alcatra');
+  if (alcatra && alcatra.name === 'Alcatra' && alcatra.price == null) {
+    alcatra.name = 'Alcatra miolo';
+    alcatra.price = 64.90;
+  }
+
+  for (const seed of SEED_PRODUCTS) {
+    if (!byId.has(seed.id)) byId.set(seed.id, { ...seed });
+  }
+
+  const ordered = SEED_PRODUCTS.map((seed) => byId.get(seed.id)).filter(Boolean);
+  const seedIds = new Set(SEED_PRODUCTS.map((seed) => seed.id));
+  const custom = [...byId.values()].filter((product) => !seedIds.has(product.id));
+  return [...ordered, ...custom];
+}
+
 function loadData() {
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
@@ -87,7 +123,9 @@ function loadData() {
     return {
       owner: parsed.owner || null,
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-      products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : base.products,
+      products: Array.isArray(parsed.products) && parsed.products.length
+        ? migrateProducts(parsed.products)
+        : base.products,
       store: { ...base.store, ...(parsed.store || {}) },
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
     };

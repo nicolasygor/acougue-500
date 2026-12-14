@@ -5,7 +5,7 @@ Página de demonstração para o Açougue 500 (Araucária), fora do MenuFlixx e 
 - Preto carvão com areia `#feda87`, logo original deles
 - Abas divididas: Início, Kits, Agendar e Encomenda
 - Mais vendidos e cortes com opções de preparo (fatiado, inteiro, picado, moído, em bifes) e peso em gramas ou kg, preço calculado pelo peso
-- Kits de churrasco por pessoa e "Monte meu churrasco"
+- Kits reais da loja (burguer, casal 1 e 2, econômico, churrasco, semanal e fitness) e "Monte meu churrasco"
 - Encomenda agendada: escolhe os cortes antes, agenda dia e hora da retirada, sinal de 50%
 - Pedido monta na aba Encomenda, é enviado para a API do painel **e** copia a lista pra enviar à loja pelo Instagram (a cópia continua como reserva se a API falhar)
 
