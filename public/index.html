@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/assets/img-7f201df66238.jpg">
+<title>Açougue 500 — Carnes & Churrasco em Araucária</title>
+<meta name="description" content="Eleito o melhor açougue de Araucária. Cortes selecionados, kits de churrasco e pedido fácil. Av. Archelau de Almeida Tôrres, 1324 — Iguaçu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --carvao:#131313; --carvao2:#191919; --carvao3:#2a2c2b;
+  --ouro:#feda87; --ouro2:#ffe9b3; --brasa:#feda87;
+  --creme:#f7f0df; --creme2:#b9b3a6; --linha:rgba(254,218,135,.24);
+  --ok:#39d98a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--carvao);color:var(--creme);font-family:'Barlow',system-ui,sans-serif;overflow-x:clip;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer;min-height:44px}
+a{color:inherit}
+.bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:.02em;font-weight:400}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* ---------- abertura ---------- */
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;max-width:100vw;z-index:90;background:#131313;display:grid;place-items:center;transition:opacity .6s ease,visibility .6s;animation:splashHide .6s ease 1.15s forwards}
+@keyframes splashHide{to{opacity:0;visibility:hidden}}
+#splash.gone{opacity:0;visibility:hidden}
+.splash-in{text-align:center;animation:splashZoom 1.6s ease both}
+@keyframes splashZoom{0%{transform:scale(.86);opacity:0}35%{opacity:1}100%{transform:scale(1.04);opacity:1}}
+.logo-img{border-radius:50%;object-fit:cover;background:#000;border:2px solid rgba(254,218,135,.55);
+  box-shadow:0 0 0 5px rgba(254,218,135,.10),0 18px 50px rgba(0,0,0,.65)}
+.splash-in .logo-img{width:156px;height:156px;margin:0 auto}
+#splash p{margin-top:16px;letter-spacing:.3em;font-size:12px;color:var(--creme2);text-transform:uppercase}
+
+/* ---------- hero story ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden}
+.hero-bg{position:absolute;inset:0}
+.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease}
+.hero-bg img.on{opacity:1;animation:kenburns 7s ease both}
+@keyframes kenburns{from{transform:scale(1.12)}to{transform:scale(1.0)}}
+.hero-shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(19,19,19,.72) 0%,rgba(19,19,19,.08) 30%,rgba(19,19,19,.18) 55%,rgba(19,19,19,.96) 100%)}
+.story-bars{position:relative;z-index:3;display:flex;gap:6px;padding:16px 20px 0;max-width:1120px;width:100%;margin:0 auto}
+.story-bars i{flex:1;height:3px;border-radius:99px;background:rgba(247,240,223,.28);overflow:hidden}
+.story-bars i b{display:block;height:100%;width:0;background:var(--ouro);border-radius:99px}
+.story-bars i.run b{animation:fill 5s linear both}
+.story-bars i.done b{width:100%}
+@keyframes fill{from{width:0}to{width:100%}}
+.hero-top{position:relative;z-index:3;display:flex;align-items:center;gap:14px;padding:18px 20px 0;max-width:1120px;width:100%;margin:0 auto}
+.hero-top .logo-img{width:66px;height:66px;flex:none}
+.hero-top .who b{font-size:19px;display:block;line-height:1.1}
+.hero-top .who span{color:var(--creme2);font-size:14px}
+.pill-open{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:rgba(19,19,19,.62);border:1px solid var(--linha);
+  padding:8px 13px;border-radius:99px;font-size:13px;font-weight:600;backdrop-filter:blur(6px);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(57,217,138,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(57,217,138,0)}100%{box-shadow:0 0 0 0 rgba(57,217,138,0)}}
+.hero-main{position:relative;z-index:3;margin-top:auto;padding:0 20px 34px;max-width:1120px;width:100%;margin-left:auto;margin-right:auto}
+.badge{display:inline-flex;gap:8px;align-items:center;background:var(--ouro);color:#191919;font-weight:800;font-size:13px;
+  padding:7px 14px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.hero h1{font-family:'Bebas Neue';font-size:clamp(58px,13vw,128px);line-height:.92;margin:16px 0 6px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.hero h1 em{font-style:normal;color:var(--ouro)}
+.hero .sub{font-size:clamp(17px,2.6vw,21px);color:#f1e8d2;max-width:560px;line-height:1.45}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 24px;font-weight:600;font-size:15px}
+.hero .meta .star{color:var(--ouro2)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:99px;
+  padding:16px 28px;font-weight:800;font-size:16px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.btn:active{transform:scale(.97)}
+.btn-ouro{background:linear-gradient(180deg,var(--ouro2),var(--ouro));color:#191919;box-shadow:0 12px 32px rgba(254,218,135,.22)}
+.btn-ghost{background:rgba(19,19,19,.55);color:var(--creme);border:1.5px solid rgba(247,240,223,.45);backdrop-filter:blur(6px)}
+.scroll-hint{margin-top:26px;color:var(--creme2);font-size:13px;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.scroll-hint::after{content:"";width:44px;height:1px;background:var(--ouro)}
+
+/* ---------- letreiro ---------- */
+.marquee{background:var(--ouro);color:#191919;overflow:hidden;padding:11px 0;margin:0}
+.marquee-track{display:flex;gap:0;width:max-content;animation:slide 26s linear infinite}
+.marquee span{font-family:'Bebas Neue';font-size:24px;padding:0 18px;white-space:nowrap}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- abas (telas de verdade) ---------- */
+[data-tab]{display:none!important}
+[data-tab].on{display:block!important;animation:screenIn .38s cubic-bezier(.22,.8,.3,1) both}
+header.hero.on{display:flex!important}
+.screen-top.on{display:flex!important}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.screen-top{align-items:center;gap:12px;padding:18px 20px 0;max-width:1120px;width:100%;margin:0 auto}
+.screen-top .logo-img{width:52px;height:52px;flex:none}
+.screen-top .who b{font-size:17px;display:block;line-height:1.1}
+.screen-top .who span{color:var(--ouro2);font-size:13.5px;font-weight:700}
+#kits,#agendar,#encomenda{padding-top:30px}
+
+/* ---------- seções ---------- */
+section{padding:56px 0 8px}
+.kicker{color:var(--ouro);font-weight:800;letter-spacing:.26em;text-transform:uppercase;font-size:12.5px}
+h2{font-family:'Bebas Neue';font-size:clamp(40px,7vw,64px);line-height:1;margin:8px 0 10px}
+h2 em{font-style:normal;color:var(--ouro)}
+.lead{color:var(--creme2);font-size:17px;line-height:1.55;max-width:640px}
+.reveal.in{animation:riseIn .65s cubic-bezier(.22,.8,.3,1) both}
+@keyframes riseIn{from{opacity:.2;transform:translateY(18px)}to{opacity:1;transform:none}}
+.best .card:nth-child(2).in,.kits .kit:nth-child(2).in,.steps .step:nth-child(2).in{animation-delay:.07s}
+.best .card:nth-child(3).in,.kits .kit:nth-child(3).in,.steps .step:nth-child(3).in{animation-delay:.14s}
+.best .card:nth-child(4).in{animation-delay:.1s}.best .card:nth-child(5).in{animation-delay:.16s}.best .card:nth-child(6).in{animation-delay:.22s}
+
+/* mais vendidos — lista compacta */
+.best{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.card{background:var(--carvao2);border:1px solid rgba(247,240,223,.08);border-radius:20px;overflow:hidden;display:flex;align-items:stretch;transition:border-color .25s ease,transform .25s ease}
+.card:hover{border-color:var(--linha);transform:translateY(-2px)}
+.card .ph{position:relative;width:104px;flex:none;overflow:hidden}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.card:hover .ph img{transform:scale(1.07)}
+.tag{position:absolute;z-index:2;bottom:8px;left:8px;background:var(--brasa);color:#131313;font-weight:800;font-size:10px;
+  padding:4px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.tag.ouro{background:var(--ouro);color:#191919}
+.card .bd{padding:13px 15px;display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.card h3{font-size:16.5px;line-height:1.2}
+.card p{color:var(--creme2);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+.price{font-size:19px;font-weight:800;color:var(--ouro2);white-space:nowrap}
+.price small{font-size:12px;color:var(--creme2);font-weight:600}
+.price.dia{font-size:13.5px;color:var(--creme2);font-weight:700}
+.add{background:var(--ouro);color:#191919;border:none;border-radius:99px;min-height:40px;
+  padding:9px 18px;font-weight:800;font-size:14px;transition:transform .15s,background .2s;flex:none}
+.add:active{transform:scale(.97)}
+.add.added{background:var(--ok);color:#06281a}
+.add.hide{display:none}
+.card.in-cart{border-color:rgba(57,217,138,.55)}
+.qty-card{display:none;align-items:center;gap:2px;background:var(--ok);color:#06281a;border-radius:99px;
+  min-height:40px;padding:4px;flex:none;box-shadow:0 8px 22px rgba(57,217,138,.22)}
+.qty-card.show{display:flex;animation:qtyPop .28s cubic-bezier(.22,.9,.3,1.4) both}
+@keyframes qtyPop{0%{transform:scale(.82)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.qty-card button{width:34px;height:34px;min-height:34px;border:none;border-radius:50%;background:rgba(6,40,26,.14);
+  color:#06281a;font-size:21px;font-weight:800;line-height:1;display:grid;place-items:center;transition:transform .12s,background .15s}
+.qty-card button:active{transform:scale(.88);background:rgba(6,40,26,.28)}
+.qty-card .q{min-width:34px;text-align:center;font-weight:800;font-size:16px;line-height:1}
+.qty-card .q small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-top:2px}
+.qty-card .q.tick{animation:qtyTick .22s ease both}
+@keyframes qtyTick{40%{transform:scale(1.25)}}
+
+/* kits */
+.kits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.kit{border:1.5px solid var(--linha);border-radius:22px;padding:20px;background:linear-gradient(180deg,var(--carvao3),var(--carvao2));position:relative}
+.kit.hot{border-color:var(--ouro);background:linear-gradient(180deg,#2a2c2b,var(--carvao2))}
+.kit .people{font-family:'Bebas Neue';font-size:44px;line-height:1;color:var(--ouro)}
+.kit .people small{font-size:22px;color:var(--creme)}
+.kit h3{font-size:19px;margin:4px 0 12px}
+.kit ul{list-style:none;color:var(--creme2);font-size:14.5px;line-height:1.7}
+.kit ul li::before{content:"— ";color:var(--ouro);font-weight:800}
+.kit .kg{margin:16px 0 4px;font-weight:800;font-size:17px}
+.kit .kg span{color:var(--creme2);font-weight:600;font-size:14px}
+.kit button{margin-top:16px;width:100%;background:transparent;border:1.5px solid var(--ouro);color:var(--ouro2);
+  border-radius:99px;padding:13px;font-weight:800}
+.kit.hot button{background:var(--ouro);color:#191919}
+.hot-tag{position:absolute;top:-13px;right:20px;background:var(--brasa);color:#131313;font-size:12px;font-weight:800;
+  padding:5px 12px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+
+/* monte */
+.monte{margin-top:26px;background:var(--carvao2);border:1px solid rgba(247,240,223,.08);border-radius:30px;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1.15fr}
+.monte .foto{position:relative;min-height:260px}
+.monte .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.monte .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,var(--carvao2))}
+.monte .form{padding:24px 26px}
+.stepper{display:flex;align-items:center;gap:18px;margin:14px 0 6px}
+.stepper button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ouro);background:transparent;
+  color:var(--ouro2);font-size:26px;font-weight:700;line-height:1}
+.stepper .num{font-family:'Bebas Neue';font-size:58px;line-height:1;min-width:76px;text-align:center}
+.stepper .lbl{color:var(--creme2);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 6px}
+.chip{border:1.5px solid rgba(247,240,223,.25);background:transparent;color:var(--creme);border-radius:99px;min-height:42px;
+  padding:9px 15px;font-weight:700;font-size:14px;transition:background .2s,border-color .2s,color .2s,transform .15s}
+.chip:active{transform:scale(.96)}
+.chip:disabled{opacity:.32;cursor:default}
+.chip.on{background:var(--ouro);border-color:var(--ouro);color:#191919}
+.result{background:#131313;border:1px dashed var(--linha);border-radius:18px;padding:18px 20px;margin:20px 0;line-height:1.75;font-size:15.5px}
+.result b{color:var(--ouro2)}
+.result .total-kg{font-family:'Bebas Neue';font-size:30px;color:var(--creme)}
+
+/* cortes — lista compacta */
+.cortes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.corte{display:flex;align-items:center;gap:13px;background:var(--carvao2);border:1px solid rgba(247,240,223,.08);
+  border-radius:18px;padding:10px 12px;text-align:left;color:var(--creme);transition:border-color .25s,transform .25s}
+.corte:hover{border-color:var(--linha);transform:translateY(-2px)}
+.corte img{width:58px;height:58px;border-radius:13px;object-fit:cover;flex:none}
+.corte .info{flex:1;min-width:0}
+.corte h3{font-size:16px;line-height:1.2}
+.corte .info span{color:var(--creme2);font-weight:600;font-size:13px}
+.corte .plus{width:36px;height:36px;flex:none;border-radius:50%;
+  background:var(--ouro);color:#191919;display:grid;place-items:center;font-size:21px;font-weight:800}
+.corte-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+
+/* encomenda agendada */
+.agendar{margin-top:26px;border:1.5px solid var(--ouro);border-radius:26px;overflow:hidden;
+  background:linear-gradient(180deg,#2a2c2b,var(--carvao2) 62%)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:22px 22px 4px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ouro);color:#191919;
+  display:grid;place-items:center;font-family:'Bebas Neue';font-size:21px;padding-top:2px}
+.step b{display:block;font-size:15.5px;line-height:1.25}
+.step span{color:var(--creme2);font-size:13.5px;line-height:1.45}
+.sched{display:grid;grid-template-columns:1.25fr 1fr;gap:0;margin-top:18px;border-top:1px solid var(--linha)}
+.sched .pick{padding:20px 22px}
+.sched .pick label{font-weight:800;font-size:15px;display:block;margin:14px 0 2px}
+.sched .pick label:first-child{margin-top:0}
+.sched .chips{margin:10px 0 0}
+.resumo{background:rgba(19,19,19,.55);border-left:1px solid var(--linha);padding:20px 22px;display:flex;flex-direction:column}
+.resumo h3{font-family:'Bebas Neue';font-size:27px;margin-bottom:8px}
+.resumo .row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:15px;color:var(--creme2)}
+.resumo .row b{color:var(--creme);text-align:right}
+.resumo .row.sinal{border-top:1px dashed var(--linha);margin-top:6px;padding-top:12px;color:var(--creme);font-weight:700}
+.resumo .row.sinal b{color:var(--ouro2);font-size:21px}
+.resumo .note{color:var(--creme2);font-size:13px;line-height:1.5;margin-top:8px}
+.resumo .btn{width:100%;margin-top:16px;padding:14px 20px}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.shake{animation:shake .45s ease}
+.sched-mini label{font-weight:800;font-size:15px;display:block;margin:16px 0 2px}
+.sched-mini .chips{margin:10px 0 0}
+.name-input{width:100%;margin-top:16px;background:#131313;border:1.5px solid rgba(247,240,223,.22);border-radius:14px;
+  color:var(--creme);font:inherit;font-size:15.5px;padding:13px 15px;outline:none;transition:border-color .2s}
+.name-input:focus{border-color:var(--ouro)}
+.name-input::placeholder{color:#8f8a7d}
+.sinal-box{background:#131313;border:1px dashed var(--linha);border-radius:16px;padding:14px 17px;margin-top:18px}
+.sinal-box .row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:15px;color:var(--creme2)}
+.sinal-box .row b{color:var(--creme)}
+.sinal-box .row.sinal{color:var(--creme);font-weight:800}
+.sinal-box .row.sinal b{color:var(--ouro2);font-size:19px}
+
+/* onde / avaliacao */
+.duo{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:26px}
+.panel{background:var(--carvao2);border:1px solid rgba(247,240,223,.08);border-radius:22px;padding:22px}
+.panel h3{font-family:'Bebas Neue';font-size:32px;margin-bottom:10px}
+.panel p{color:var(--creme2);line-height:1.65;font-size:16px}
+.panel .big{color:var(--creme);font-size:19px;font-weight:700;line-height:1.45}
+.stars{color:var(--ouro);font-size:26px;letter-spacing:3px}
+.score{font-family:'Bebas Neue';font-size:60px;line-height:1;color:var(--ouro2)}
+.panel .btn{margin-top:20px}
+
+/* rodape */
+footer{margin-top:80px;border-top:1px solid rgba(247,240,223,.09);padding:44px 0 10px;text-align:center}
+footer .logo-img{width:96px;height:96px;margin:0 auto}
+footer p{color:var(--creme2);margin-top:16px;line-height:1.7;font-size:15px}
+footer a{color:var(--ouro2);font-weight:700;text-decoration:none}
+
+/* flutuantes laterais (padrao Sara) */
+.side{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:10px}
+.side a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
+  background:rgba(25,25,25,.85);border:1.5px solid var(--linha);color:var(--ouro2);backdrop-filter:blur(6px);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .15s}
+.side a:active{transform:scale(.92)}
+.side svg{width:21px;height:21px;fill:currentColor}
+
+/* barra inferior */
+.bottombar{position:fixed;left:50%;transform:translateX(-50%);z-index:50;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(520px,calc(100% - 28px));background:rgba(25,25,25,.92);border:1px solid var(--linha);
+  border-radius:99px;backdrop-filter:blur(12px);display:flex;padding:7px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.bottombar a,.bottombar button{flex:1;border:none;background:transparent;color:var(--creme2);text-decoration:none;position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;padding:7px 2px;border-radius:99px;min-height:48px;justify-content:center;
+  transition:background .25s,color .25s,transform .15s}
+.bottombar button:active{transform:scale(.94)}
+.bottombar button.on{background:linear-gradient(180deg,var(--ouro2),var(--ouro));color:#191919;box-shadow:0 8px 22px rgba(254,218,135,.25)}
+.bottombar svg{width:21px;height:21px;fill:currentColor}
+.cart-count{position:absolute;top:2px;right:calc(50% - 24px);background:var(--ouro);color:#191919;font-size:11px;
+  min-width:20px;height:20px;border-radius:99px;display:none;place-items:center;padding:0 5px;font-weight:800;
+  transition:background .25s,color .25s}
+.bottombar button.on .cart-count{background:#131313;color:var(--ouro)}
+.cart-count.show{display:grid}
+@keyframes bump{30%{transform:scale(1.14)}}
+.bump{animation:bump .35s ease}
+
+/* aba da encomenda (carrinho) */
+.cartbox{max-width:760px;margin:0 auto;background:var(--carvao2);border:1.5px solid var(--linha);
+  border-radius:28px;padding:26px 24px 28px}
+.cartbox .hint{color:var(--creme2);font-size:15px;margin:2px 0 14px;line-height:1.55}
+.item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(247,240,223,.08)}
+.item .nm{flex:1}
+.item .nm b{display:block;font-size:16.5px}
+.item .nm span{color:var(--creme2);font-size:13.5px}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--linha);background:transparent;color:var(--ouro2);font-size:19px;font-weight:800}
+.qty b{min-width:20px;text-align:center}
+.empty{text-align:center;color:var(--creme2);padding:34px 10px;line-height:1.6}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font-size:16px}
+.total-row b{font-size:26px;color:var(--ouro2)}
+.cartbox .btn{width:100%;margin-top:14px}
+.btn-line{background:transparent;border:1.5px solid rgba(247,240,223,.35);color:var(--creme)}
+.toast{position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,20px);z-index:70;background:var(--creme);color:#191919;font-weight:700;font-size:14.5px;
+  padding:13px 22px;border-radius:99px;opacity:0;visibility:hidden;transition:.3s;box-shadow:0 14px 36px rgba(0,0,0,.5);max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+
+/* ---------- folha do produto: corte + peso ---------- */
+.card{cursor:pointer}
+.corte.in-cart{border-color:rgba(57,217,138,.55)}
+.corte.in-cart .plus{background:var(--ok);color:#06281a}
+.corte.in-cart .info span{color:var(--ok);font-weight:700}
+.chip.in-cart{background:var(--ok);border-color:var(--ok);color:#06281a}
+.qty b.weight-label{min-width:64px;font-size:15px}
+body.lock{overflow:hidden}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);z-index:80;
+  opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.sheet-backdrop.open{opacity:1;visibility:visible}
+.sheet{position:fixed;z-index:81;left:50%;bottom:0;width:min(580px,100%);max-height:94dvh;
+  transform:translate(-50%,105%);display:flex;flex-direction:column;background:#1c1c1b;
+  border:1px solid var(--linha);border-bottom:none;border-radius:28px 28px 0 0;
+  box-shadow:0 -24px 70px rgba(0,0,0,.65);visibility:hidden;
+  transition:transform .42s cubic-bezier(.22,.9,.3,1),visibility 0s linear .45s}
+.sheet.open{transform:translate(-50%,0);visibility:visible;transition:transform .42s cubic-bezier(.22,.9,.3,1)}
+.sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.sheet-photo{position:relative;height:188px;flex:none}
+.sheet-photo img{width:100%;height:100%;object-fit:cover}
+.sheet-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,19,19,.45),transparent 38%,transparent 62%,#1c1c1b)}
+.sheet-handle{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);width:46px;height:5px;border-radius:99px;background:rgba(247,240,223,.75)}
+.sheet-close{position:absolute;z-index:2;top:16px;right:16px;width:42px;height:42px;min-height:42px;border-radius:50%;
+  border:1px solid var(--linha);background:rgba(19,19,19,.72);color:var(--creme);font-size:19px;line-height:1;backdrop-filter:blur(6px)}
+.sheet-close:active{transform:scale(.92)}
+.sheet-tag{position:absolute;z-index:2;left:20px;bottom:14px;background:var(--ouro);color:#191919;font-weight:800;
+  font-size:11px;padding:5px 11px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.sheet-body{padding:6px 22px 22px}
+.sheet-body h3{font-family:'Bebas Neue';font-size:44px;line-height:1;font-weight:400}
+.info-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.info-chips span{border:1.5px solid rgba(247,240,223,.28);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;color:var(--creme)}
+.sheet-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.sheet-price b{font-size:31px;color:var(--ouro2)}
+.sheet-price b small{font-size:15px;color:var(--creme2);font-weight:700}
+.sheet-price span{color:var(--creme2);font-size:14px;font-weight:600}
+.sheet-desc{color:var(--creme2);line-height:1.6;font-size:15.5px;margin-top:10px}
+.sheet-sec{font-size:17.5px;font-weight:800;margin:24px 0 4px}
+.sheet-sec small{display:block;color:var(--creme2);font-size:13.5px;font-weight:600;margin-top:3px;line-height:1.45}
+.prep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:14px}
+.prep{position:relative;background:#232322;border:1.5px solid rgba(247,240,223,.14);border-radius:18px;
+  padding:12px 8px 10px;color:var(--creme);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;
+  transition:border-color .2s,background .2s,transform .15s}
+.prep:active{transform:scale(.97)}
+.prep svg{width:54px;height:40px;color:#e9e1cd}
+.prep b{font-size:13.5px;line-height:1.2;text-align:center}
+.prep .prep-check{position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:50%;background:var(--ouro);
+  color:#191919;font-size:12.5px;font-weight:800;display:none;place-items:center}
+.prep.on{border-color:var(--ouro);background:rgba(254,218,135,.11);box-shadow:0 0 0 1px var(--ouro) inset}
+.prep.on svg{color:var(--ouro2)}
+.prep.on .prep-check{display:grid}
+.weight-presets{margin-top:14px}
+.weight-box{background:#131313;border:1px dashed var(--linha);border-radius:20px;padding:16px 18px 14px;margin-top:14px}
+.weight-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.weight-top span{font-weight:800;font-size:14.5px}
+.unit-toggle{display:flex;background:#2a2c2b;border-radius:99px;padding:4px}
+.unit-toggle button{border:none;background:transparent;color:var(--creme2);border-radius:99px;min-height:36px;
+  padding:7px 16px;font-weight:800;font-size:13.5px;transition:background .2s,color .2s}
+.unit-toggle button.on{background:var(--ouro);color:#191919}
+.weight-stepper{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 4px}
+.weight-stepper>button{width:50px;height:50px;flex:none;border-radius:50%;border:1.5px solid var(--ouro);
+  background:transparent;color:var(--ouro2);font-size:25px;font-weight:800;line-height:1;transition:transform .12s,background .15s}
+.weight-stepper>button:active{transform:scale(.9);background:rgba(254,218,135,.15)}
+.weight-field{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:150px}
+.weight-field input{width:104px;background:transparent;border:none;outline:none;color:var(--creme);
+  font-family:'Bebas Neue';font-size:54px;line-height:1;text-align:center;padding:0}
+.weight-field input:focus{color:var(--ouro2)}
+.weight-field span{font-family:'Bebas Neue';font-size:26px;color:var(--ouro)}
+.weight-step-hint{text-align:center;color:var(--creme2);font-size:12.5px;font-weight:600}
+.weight-range{width:100%;margin:14px 0 2px;accent-color:var(--ouro);height:28px;cursor:pointer}
+.weight-note{text-align:center;color:var(--creme2);font-size:14px;line-height:1.55;margin-top:8px}
+.weight-note b{color:var(--ouro2)}
+.sheet-foot{flex:none;display:flex;align-items:center;gap:16px;padding:14px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(24,24,23,.96);border-top:1px solid var(--linha)}
+.sheet-total{flex:none;line-height:1.25}
+.sheet-total small{display:block;color:var(--creme2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.sheet-total b{font-size:23px;color:var(--ouro2);white-space:nowrap}
+.sheet-total span{display:block;color:var(--creme2);font-size:13px;font-weight:600;white-space:nowrap}
+.sheet-foot .btn{flex:1;padding:16px 18px}
+.sheet-foot .btn:disabled{opacity:.4;cursor:default}
+@media(min-width:700px){
+  .sheet{bottom:26px;border-radius:28px;border-bottom:1px solid var(--linha);max-height:92dvh}
+  .sheet-foot{border-radius:0 0 28px 28px}
+}
+@media(max-width:860px){
+  .sheet-photo{height:148px}
+  .sheet-body{padding:4px 18px 20px}
+  .sheet-body h3{font-size:38px}
+  .prep-grid{grid-template-columns:repeat(3,1fr)}
+  .prep{min-height:94px}
+  .weight-field{min-width:132px}
+  .weight-field input{width:92px;font-size:48px}
+  .sheet-total b{font-size:20px}
+}
+
+@media(max-width:860px){
+  .best,.kits,.cortes{grid-template-columns:1fr}
+  .card .ph{width:84px}
+  .card .bd{padding:12px}
+  .price{font-size:17.5px}
+  .qty-card button{width:31px;height:31px;min-height:31px}
+  .qty-card .q{min-width:30px}
+  .steps{grid-template-columns:1fr;gap:14px}
+  .sched{grid-template-columns:1fr}
+  .resumo{border-left:none;border-top:1px solid var(--linha)}
+  .monte{grid-template-columns:1fr}
+  .monte .foto{min-height:170px}
+  .monte .foto::after{background:linear-gradient(180deg,transparent 50%,var(--carvao2))}
+  .duo{grid-template-columns:1fr}
+  section{padding-top:44px}
+  .hero .sub,.hero .meta{padding-right:58px}
+  .side{right:10px}
+  .side a{width:42px;height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <div class="splash-in">
+    <img class="logo-img" src="/assets/img-7f201df66238.jpg" alt="Logo do Açougue 500">
+    <p>Carnes &amp; churrasco</p>
+  </div>
+</div>
+
+<!-- topo das abas internas -->
+<div class="screen-top" data-tab="kits agendar encomenda">
+  <img class="logo-img" src="/assets/img-7f201df66238.jpg" alt="Logo do Açougue 500">
+  <div class="who"><b>Açougue 500</b><span id="tabTitle">Kits</span></div>
+  <span class="pill-open"><span class="dot"></span><span class="openLabel">Abre às 08:00</span></span>
+</div>
+
+<!-- HERO -->
+<header class="hero on" id="inicio" data-tab="inicio">
+  <div class="hero-bg" aria-hidden="true">
+    <img class="on" src="/assets/img-892968f0a332.jpg" alt="">
+    <img src="/assets/img-76bd0d7ed46c.jpg" alt="">
+    <img src="/assets/img-4f2d9e0e67f3.webp" alt="">
+  </div>
+  <div class="hero-shade"></div>
+  <div class="story-bars" aria-hidden="true"><i class="run"><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div class="hero-top">
+    <img class="logo-img" src="/assets/img-7f201df66238.jpg" alt="Logo do Açougue 500">
+    <div class="who"><b>Açougue 500</b><span>@acougue500 · Araucária/PR</span></div>
+    <span class="pill-open"><span class="dot"></span><span class="openLabel">Abre às 08:00</span></span>
+  </div>
+  <div class="hero-main">
+    <span class="badge">★ Eleito o melhor açougue de Araucária</span>
+    <h1>Churrasco bom<br>começa na <em>carne.</em></h1>
+    <p class="sub">Escolha os cortes antes, agende o dia e a hora da retirada e garanta com sinal de 50%. Na hora marcada, é só passar e pegar — sem fila.</p>
+    <div class="meta">
+      <span><span class="star">★★★★★</span> 4,8 · 33 avaliações</span>
+      <span>Av. Archelau de Almeida Tôrres, 1324 — Iguaçu</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-ouro" href="#" data-go="agendar">📅 Agendar encomenda</a>
+      <a class="btn btn-ghost" href="#" data-go="kits" data-anchor="monte">🔥 Montar meu churrasco</a>
+    </div>
+    <div class="scroll-hint">Desliza pra ver</div>
+  </div>
+</header>
+
+<div class="marquee on" data-tab="inicio" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+<!-- MAIS VENDIDOS -->
+<section id="vendidos" class="on" data-tab="inicio"><div class="wrap">
+  <p class="kicker reveal">Sai toda semana</p>
+  <h2 class="reveal">Mais <em>vendidos</em></h2>
+  <p class="lead reveal">Os queridinhos do balcão. Toque num produto, escolha como quer o corte — fatiado, inteiro, picado, moído ou em bifes — e o peso em gramas ou kg. O preço sai calculado na hora.</p>
+  <div class="best">
+    <article class="card reveal" data-product="peito">
+      <div class="ph"><img src="/assets/img-7538be3f08d9.jpg" alt="Peito de frango sem osso em tábua de madeira"><span class="tag ouro">Nº 1</span></div>
+      <div class="bd"><h3>Peito de frango sem osso</h3><p>Filé limpinho pra grelha, airfryer ou frango desfiado.</p>
+      <div class="buy"><span class="price">R$ 24,90 <small>/kg</small></span><button type="button" class="add">Adicionar</button></div></div>
+    </article>
+    <article class="card reveal" data-product="moida">
+      <div class="ph"><img src="/assets/img-abad36d09221.jpg" alt="Carne moída de primeira sobre tábua rústica"><span class="tag">Na hora</span></div>
+      <div class="bd"><h3>Carne moída 1ª</h3><p>Moída na hora: molho, hambúrguer caseiro ou almôndega.</p>
+      <div class="buy"><span class="price">R$ 49,90 <small>/kg</small></span><button type="button" class="add">Adicionar</button></div></div>
+    </article>
+    <article class="card reveal" data-product="kit-eco">
+      <div class="ph"><img src="/assets/img-4f2d9e0e67f3.webp" alt="Travessa de churrasco com carnes, linguiça e acompanhamentos"><span class="tag ouro">10 bandejas</span></div>
+      <div class="bd"><h3>Kit econômico</h3><p>Dez bandejas sortidas pra resolver a semana inteira.</p>
+      <div class="buy"><span class="price">R$ 179,90 <small>/kit</small></span><button type="button" class="add">Adicionar</button></div></div>
+    </article>
+    <article class="card reveal" data-product="picanha">
+      <div class="ph"><img src="/assets/img-892968f0a332.jpg" alt="Picanha fatiada sobre a grelha"></div>
+      <div class="bd"><h3>Picanha</h3><p>A estrela da grelha, cortada na espessura que você pede.</p>
+      <div class="buy"><span class="price dia">preço do dia</span><button type="button" class="add">Adicionar</button></div></div>
+    </article>
+    <article class="card reveal" data-product="linguica">
+      <div class="ph"><img src="/assets/img-76bd0d7ed46c.jpg" alt="Linguiças grelhando na churrasqueira"></div>
+      <div class="bd"><h3>Linguiça toscana</h3><p>Entrada obrigatória de todo churrasco que se respeita.</p>
+      <div class="buy"><span class="price dia">preço do dia</span><button type="button" class="add">Adicionar</button></div></div>
+    </article>
+    <article class="card reveal" data-product="costela">
+      <div class="ph"><img src="/assets/img-d5289589baf2.webp" alt="Costela bovina assada"></div>
+      <div class="bd"><h3>Costela bovina</h3><p>Pra assar sem pressa, até desmanchar no garfo.</p>
+      <div class="buy"><span class="price dia">preço do dia</span><button type="button" class="add">Adicionar</button></div></div>
+    </article>
+  </div>
+</div></section>
+
+<!-- KITS -->
+<section id="kits" data-tab="kits"><div class="wrap">
+  <p class="kicker reveal">Sem fazer conta de cabeça</p>
+  <h2 class="reveal">Kit churrasco <em>por pessoa</em></h2>
+  <p class="lead reveal">A regra do churrasqueiro: cerca de 400&nbsp;g de carne por pessoa. Escolha o tamanho da turma que a gente separa tudo no ponto de ir pra brasa.</p>
+  <div class="kits">
+    <article class="kit reveal">
+      <div class="people">5 <small>pessoas</small></div>
+      <h3>Churrasco em família</h3>
+      <ul><li>Picanha ou alcatra</li><li>Linguiça toscana</li><li>Frango temperado</li><li>Pão de alho</li></ul>
+      <p class="kg">≈ 2 kg de carne <span>· ideal pro almoço de domingo</span></p>
+      <button type="button" data-product="kit5">Quero esse kit</button>
+    </article>
+    <article class="kit hot reveal">
+      <span class="hot-tag">Mais pedido</span>
+      <div class="people">10 <small>pessoas</small></div>
+      <h3>Turma reunida</h3>
+      <ul><li>Picanha + costela</li><li>Linguiça e coração</li><li>Frango temperado</li><li>Pão de alho + farofa</li></ul>
+      <p class="kg">≈ 4 kg de carne <span>· ninguém sai com fome</span></p>
+      <button type="button" data-product="kit10">Quero esse kit</button>
+    </article>
+    <article class="kit reveal">
+      <div class="people">20 <small>pessoas</small></div>
+      <h3>Festa de verdade</h3>
+      <ul><li>Costela janela inteira</li><li>Picanha e fraldinha</li><li>Linguiça, coração e frango</li><li>Carvão e acompanhamentos</li></ul>
+      <p class="kg">≈ 8 kg de carne <span>· encomende com antecedência</span></p>
+      <button type="button" data-product="kit20">Quero esse kit</button>
+    </article>
+  </div>
+</div></section>
+
+<!-- MONTE -->
+<section id="monte" data-tab="kits"><div class="wrap">
+  <p class="kicker reveal">Do seu jeito</p>
+  <h2 class="reveal">Monte meu <em>churrasco</em></h2>
+  <p class="lead reveal">Diga quantas pessoas vão comer e o que não pode faltar. A gente calcula a quantidade certa de cada item pra você não comprar nem a mais, nem a menos.</p>
+  <div class="monte reveal">
+    <div class="foto"><img src="/assets/img-555f2dfce553.jpg" alt="Cortes de picanha grelhando sobre a brasa"></div>
+    <div class="form">
+      <label style="font-weight:800;font-size:17px">Quantas pessoas?</label>
+      <div class="stepper">
+        <button id="minus" aria-label="Diminuir pessoas">−</button>
+        <div class="num" id="peopleNum">8</div>
+        <button id="plus" aria-label="Aumentar pessoas">+</button>
+        <span class="lbl">pessoas<br>na brasa</span>
+      </div>
+      <label style="font-weight:800;font-size:17px;display:block;margin-top:14px">O que vai ter?</label>
+      <div class="chips" id="chips"></div>
+      <div class="result" id="result"></div>
+      <button class="btn btn-ouro" id="sendMonte" style="width:100%">Adicionar e agendar retirada</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ENCOMENDA AGENDADA -->
+<section id="agendar" data-tab="agendar"><div class="wrap">
+  <p class="kicker reveal">Novo · sem fila no sábado</p>
+  <h2 class="reveal">Encomenda <em>agendada</em></h2>
+  <p class="lead reveal">Igual reserva boa: você escolhe tudo antes, marca o horário e garante com sinal. A carne fica separada esperando você — não o contrário.</p>
+  <div class="agendar reveal">
+    <div class="steps">
+      <div class="step reveal"><span class="n">1</span><div><b>Escolha os cortes antes</b><span>Monte a lista aqui na página, do seu jeito.</span></div></div>
+      <div class="step reveal"><span class="n">2</span><div><b>Agende dia e hora</b><span>Retire no balcão, direto, sem enfrentar fila.</span></div></div>
+      <div class="step reveal"><span class="n">3</span><div><b>Sinal de 50% garante</b><span>Metade agora pra reservar, o resto só na retirada.</span></div></div>
+    </div>
+    <div class="sched">
+      <div class="pick">
+        <label>Que dia você retira?</label>
+        <div class="chips" id="dayChips"></div>
+        <label>E que horas?</label>
+        <div class="chips" id="timeChips"></div>
+      </div>
+      <div class="resumo">
+        <h3>Sua encomenda</h3>
+        <div id="resumoBody"></div>
+        <button class="btn btn-ouro" data-go="encomenda">Ver lista e confirmar</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CORTES -->
+<section id="cortes" class="on" data-tab="inicio"><div class="wrap">
+  <p class="kicker reveal">Balcão do 500</p>
+  <h2 class="reveal">Cortes que <em>respeitam a brasa</em></h2>
+  <p class="lead reveal">Toque num corte pra escolher o preparo e o peso — em gramas ou kg, do seu jeito. Preço do dia e disponibilidade a loja confirma na hora do pedido.</p>
+  <div class="cortes">
+    <button type="button" class="corte reveal" data-product="picanha"><img src="/assets/img-892968f0a332.jpg" alt=""><span class="info"><h3>Picanha</h3><span>A estrela da grelha</span></span><span class="plus">+</span></button>
+    <button type="button" class="corte reveal" data-product="costela"><img src="/assets/img-d5289589baf2.webp" alt=""><span class="info"><h3>Costela</h3><span>Pra assar sem pressa</span></span><span class="plus">+</span></button>
+    <button type="button" class="corte reveal" data-product="linguica"><img src="/assets/img-76bd0d7ed46c.jpg" alt=""><span class="info"><h3>Linguiça toscana</h3><span>Entrada obrigatória</span></span><span class="plus">+</span></button>
+    <button type="button" class="corte reveal" data-product="frango"><img src="/assets/img-960aa509af14.jpg" alt=""><span class="info"><h3>Frango temperado</h3><span>Temperado da casa</span></span><span class="plus">+</span></button>
+    <button type="button" class="corte reveal" data-product="acem"><img src="/assets/img-36b01a88a617.jpg" alt=""><span class="info"><h3>Acém com osso</h3><span>R$ 37,90/kg · panela e refogado</span></span><span class="plus">+</span></button>
+  </div>
+  <div class="corte-chips reveal">
+    <button type="button" class="chip" data-product="prime-rib">+ Prime rib</button>
+    <button type="button" class="chip" data-product="tomahawk">+ Tomahawk</button>
+    <button type="button" class="chip" data-product="chorizo">+ Bife de chorizo</button>
+    <button type="button" class="chip" data-product="fraldinha">+ Fraldinha</button>
+    <button type="button" class="chip" data-product="alcatra">+ Alcatra</button>
+    <button type="button" class="chip" data-product="coracao">+ Coração</button>
+    <button type="button" class="chip" data-product="defumar">+ Peça p/ defumar</button>
+  </div>
+  <div class="panel reveal" style="margin-top:16px">
+    <h3>Corte especial? A gente prepara.</h3>
+    <p>Se o corte existe, o açougueiro do 500 corta do seu jeito: fatiado, inteiro, picado, moído ou em bifes, no peso que você pedir.</p>
+    <img src="/assets/img-36b01a88a617.jpg" alt="Cortes nobres marmorizados em tábua com sal grosso e faca" style="border-radius:16px;margin-top:14px;aspect-ratio:21/8;object-fit:cover;width:100%">
+  </div>
+</div></section>
+
+<!-- ONDE / AVALIACAO -->
+<section id="onde" class="on" data-tab="inicio"><div class="wrap">
+  <p class="kicker reveal">Passa aqui</p>
+  <h2 class="reveal">Onde <em>estamos</em></h2>
+  <div class="duo">
+    <div class="panel reveal">
+      <h3>Loja do Iguaçu</h3>
+      <p class="big">Avenida Archelau de Almeida Tôrres, 1324<br>Iguaçu · Araucária/PR</p>
+      <p style="margin-top:12px">Abre às <b style="color:var(--creme)">08:00</b>. Faça o pedido por aqui e retire direto no balcão, sem enfrentar a fila do sábado.</p>
+      <a class="btn btn-ouro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=A%C3%A7ougue+500+Avenida+Archelau+de+Almeida+T%C3%B4rres+1324+Arauc%C3%A1ria">📍 Como chegar</a>
+      <a class="btn btn-line" target="_blank" rel="noopener" href="https://www.instagram.com/acougue500" style="margin-left:8px">@acougue500</a>
+    </div>
+    <div class="panel reveal">
+      <div class="score">4,8</div>
+      <div class="stars">★★★★★</div>
+      <p style="margin-top:10px"><b style="color:var(--creme)">33 avaliações</b> de quem já comprou — e o título de melhor açougue de Araucária não veio à toa: carne fresca todo dia e preço justo de bairro.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="on" data-tab="inicio"><div class="wrap">
+  <img class="logo-img" src="/assets/img-7f201df66238.jpg" alt="Logo do Açougue 500">
+  <p><b style="color:var(--creme)">Açougue 500</b> · Carnes da melhor qualidade<br>
+  Av. Archelau de Almeida Tôrres, 1324 — Iguaçu, Araucária/PR<br>
+  <a target="_blank" rel="noopener" href="https://www.instagram.com/acougue500">@acougue500 no Instagram</a></p>
+</div></footer>
+
+<!-- flutuantes laterais -->
+<nav class="side" aria-label="Atalhos">
+  <a href="#" data-go="inicio" data-anchor="onde" aria-label="Onde estamos"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></a>
+  <a href="#" data-go="encomenda" aria-label="Ver minha encomenda"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></a>
+  <a href="https://www.instagram.com/acougue500" target="_blank" rel="noopener" aria-label="Instagram do Açougue 500"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.9A6.1 6.1 0 1 0 18.1 12 6.1 6.1 0 0 0 12 5.9zm0 10A4 4 0 1 1 16 12a4 4 0 0 1-4 3.9zm7.8-10.4a1.4 1.4 0 1 1-1.4-1.4 1.4 1.4 0 0 1 1.4 1.4z"/></svg></a>
+</nav>
+
+<!-- barra inferior -->
+<nav class="bottombar" aria-label="Navegação">
+  <button type="button" class="on" data-go="inicio"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Início</button>
+  <button type="button" data-go="kits"><svg viewBox="0 0 24 24"><path d="M12 2c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-1.8-.5-3 2.3 1.2 4 3.7 4 6.5A5.5 5.5 0 0 1 12 18a5.5 5.5 0 0 1-5.5-5.5C6.5 7.6 10.6 5.4 12 2zM12 22a7.5 7.5 0 0 1-7.5-7.5c0-1 .2-2 .6-2.9C6.4 14.4 8.5 16 12 16s5.6-1.6 6.9-4.4c.4.9.6 1.9.6 2.9A7.5 7.5 0 0 1 12 22z"/></svg>Kits</button>
+  <button type="button" data-go="agendar"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg>Agendar</button>
+  <button type="button" id="openCart" data-go="encomenda"><svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 2h3l2.6 12.4A2 2 0 0 0 10.6 16H18a2 2 0 0 0 2-1.6L21.6 7H6.2L5.7 4.6A2 2 0 0 0 3.7 3H3z" transform="translate(0,-1)"/></svg>Encomenda<span class="cart-count" id="cartCount">0</span></button>
+</nav>
+
+<!-- aba: encomenda / carrinho -->
+<section id="encomenda" data-tab="encomenda" aria-label="Sua encomenda agendada"><div class="wrap">
+  <div class="cartbox">
+    <p class="kicker">Sua lista</p>
+    <h2>Encomenda <em>agendada</em></h2>
+    <p class="hint">Confira os cortes, o dia e a hora. Ao enviar, a loja confirma tudo e te passa a chave Pix do sinal de 50% — o resto você paga na retirada.</p>
+    <div id="cartItems"></div>
+    <div id="cartFoot"></div>
+  </div>
+</div></section>
+
+<!-- folha do produto: preparo + peso -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-scroll">
+    <div class="sheet-photo">
+      <img id="sheetImg" src="/assets/img-7538be3f08d9.jpg" alt="">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="Fechar">✕</button>
+      <span class="sheet-tag" id="sheetTag"></span>
+    </div>
+    <div class="sheet-body">
+      <h3 id="sheetTitle"></h3>
+      <div class="info-chips" id="sheetInfo"></div>
+      <div class="sheet-price" id="sheetPrice"></div>
+      <p class="sheet-desc" id="sheetDesc"></p>
+
+      <div id="prepSec">
+        <p class="sheet-sec">Como você quer o corte?<small>O açougueiro prepara do seu jeito, na hora de separar a encomenda.</small></p>
+        <div class="prep-grid" id="prepGrid"></div>
+      </div>
+
+      <p class="sheet-sec" id="weightTitle">Quanto você quer?<small>Escolha em gramas ou kg — o preço é calculado pelo peso.</small></p>
+      <div id="weightControls">
+        <div class="chips weight-presets" id="weightPresets"></div>
+        <div class="weight-box">
+          <div class="weight-top">
+            <span>Peso exato</span>
+            <div class="unit-toggle" role="group" aria-label="Unidade de peso">
+              <button type="button" data-unit="g" class="on">Gramas</button>
+              <button type="button" data-unit="kg">Kg</button>
+            </div>
+          </div>
+          <div class="weight-stepper">
+            <button type="button" id="wMinus" aria-label="Diminuir 100 gramas">−</button>
+            <div class="weight-field">
+              <input id="weightInput" type="text" inputmode="decimal" aria-label="Peso desejado" value="1000">
+              <span id="weightUnitLabel">g</span>
+            </div>
+            <button type="button" id="wPlus" aria-label="Aumentar 100 gramas">+</button>
+          </div>
+          <p class="weight-step-hint">− / + de 100 em 100 g · ou digite o peso</p>
+          <input class="weight-range" id="weightRange" type="range" min="100" max="5000" step="100" value="1000" aria-label="Ajustar peso">
+          <p class="weight-note" id="weightNote"></p>
+        </div>
+      </div>
+      <div id="qtyControls" hidden>
+        <div class="weight-box">
+          <div class="weight-stepper">
+            <button type="button" id="qMinus" aria-label="Diminuir quantidade">−</button>
+            <div class="weight-field">
+              <input id="qtyInput" type="text" inputmode="numeric" aria-label="Quantidade" value="1">
+              <span id="qtyUnitLabel">kit</span>
+            </div>
+            <button type="button" id="qPlus" aria-label="Aumentar quantidade">+</button>
+          </div>
+          <p class="weight-note" id="qtyNote"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <div class="sheet-total"><small id="sheetTotalLabel">Total</small><b id="sheetTotal"></b><span id="sheetTotalSub"></span></div>
+    <button type="button" class="btn btn-ouro" id="sheetAdd">Adicionar à lista</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s,c){return (c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var fmt=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+
+  /* abertura */
+  setTimeout(function(){$('#splash').classList.add('gone')},1050);
+
+  /* status abre as 8h */
+  var h=new Date().getHours();
+  $$('.openLabel').forEach(function(el){el.textContent = h>=8 ? 'Aberto · desde as 08:00' : 'Abre hoje às 08:00'});
+
+  /* hero story */
+  var slides=$$('.hero-bg img'), bars=$$('.story-bars i'), cur=0;
+  setInterval(function(){
+    slides[cur].classList.remove('on'); bars[cur].classList.remove('run'); bars[cur].classList.add('done');
+    cur=(cur+1)%slides.length;
+    if(cur===0){bars.forEach(function(b){b.classList.remove('done')})}
+    slides[cur].classList.add('on');
+    var b=bars[cur]; b.classList.remove('run'); void b.offsetWidth; b.classList.add('run');
+  },5000);
+
+  /* letreiro */
+  var words=['ENCOMENDA AGENDADA','SINAL DE 50%','PICANHA','COSTELA','LINGUIÇA TOSCANA','KIT ECONÔMICO','CARNE MOÍDA NA HORA','RETIRE SEM FILA'];
+  var seq=words.map(function(w){return '<span>'+w+' ✦</span>'}).join('');
+  $('#marquee').innerHTML=seq+seq;
+
+  /* reveal */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  $$('.reveal').forEach(function(el){io.observe(el)});
+
+  /* toast */
+  var toastT;
+  function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
+
+  /* encomenda agendada: dia + hora + sinal de 50% */
+  var sched={day:1,time:null}; /* padrao: amanha, hora a escolher */
+  var custName='';
+  var TIMES=['08:30','10:00','11:30','13:00','15:00','16:30','18:00'];
+  function dayDate(off){var d=new Date();d.setDate(d.getDate()+off);return d}
+  function dayShort(off){
+    var d=dayDate(off), wd=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+    var dm=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);
+    if(off===0)return 'Hoje · '+dm;
+    if(off===1)return 'Amanhã · '+dm;
+    return wd.charAt(0).toUpperCase()+wd.slice(1)+' · '+dm;
+  }
+  function dayLong(off){
+    var d=dayDate(off);
+    var wd=d.toLocaleDateString('pt-BR',{weekday:'long'});
+    var dm=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);
+    return (off===0?'hoje, ':off===1?'amanhã, ':'')+wd+' ('+dm+')';
+  }
+  function timePast(t){
+    if(sched.day!==0)return false;
+    var parts=t.split(':'), d=new Date();
+    d.setHours(+parts[0],+parts[1],0,0);
+    return d.getTime()<Date.now()+30*60000;
+  }
+  function fillSched(){
+    if(sched.time&&timePast(sched.time))sched.time=null;
+    [['#dayChips','#timeChips'],['#drawerDay','#drawerTime']].forEach(function(pair){
+      var dc=$(pair[0]), tc=$(pair[1]);
+      if(dc){
+        dc.innerHTML='';
+        for(var off=0;off<7;off++)(function(off){
+          var c=document.createElement('button');c.type='button';
+          c.className='chip'+(sched.day===off?' on':'');c.textContent=dayShort(off);
+          c.onclick=function(){sched.day=off;fillSched();renderResumo()};
+          dc.appendChild(c);
+        })(off);
+      }
+      if(tc){
+        tc.innerHTML='';
+        TIMES.forEach(function(t){
+          var c=document.createElement('button');c.type='button';
+          c.className='chip'+(sched.time===t?' on':'');c.textContent=t;
+          c.disabled=timePast(t);
+          c.onclick=function(){sched.time=t;fillSched();renderResumo()};
+          tc.appendChild(c);
+        });
+      }
+    });
+  }
+  function itemTotal(i){
+    if(i.grams!=null)return i.priceKg!=null?i.priceKg*i.grams/1000:null;
+    return i.price!=null?i.price*i.qty:null;
+  }
+  function cartTotals(){
+    return {
+      count:cart.reduce(function(a,i){return a+(i.grams!=null?1:i.qty)},0),
+      total:cart.reduce(function(a,i){var t=itemTotal(i);return a+(t!=null?t:0)},0),
+      unpriced:cart.some(function(i){return itemTotal(i)==null})
+    };
+  }
+  function renderResumo(){
+    var box=$('#resumoBody'); if(!box)return;
+    var t=cartTotals();
+    box.innerHTML=
+      '<div class="row"><span>Itens na lista</span><b>'+(t.count?t.count+(t.count===1?' item':' itens'):'nenhum ainda')+'</b></div>'+
+      '<div class="row"><span>Retirada</span><b>'+dayShort(sched.day)+(sched.time?' · '+sched.time:' · escolha a hora')+'</b></div>'+
+      '<div class="row"><span>Subtotal</span><b>'+(t.total>0?fmt(t.total):'—')+'</b></div>'+
+      '<div class="row sinal"><span>Sinal de 50%</span><b>'+(t.total>0?fmt(t.total/2):'—')+'</b></div>'+
+      '<div class="row"><span>Restante na retirada</span><b>'+(t.total>0?fmt(t.total/2):'—')+'</b></div>'+
+      '<p class="note">'+(t.count
+        ? 'A loja confirma a encomenda e te passa a chave Pix do sinal.'+(t.unpriced?' Itens com preço do dia entram no sinal após a confirmação.':'')
+        : 'Adicione os cortes aqui na página que o valor do sinal aparece na hora.')+'</p>';
+  }
+
+  /* catalogo: preparos e preco por kg (preco do dia = loja confirma) */
+  var PRODUCTS={
+    'peito':{name:'Peito de frango sem osso',img:'/assets/img-7538be3f08d9.jpg',tag:'Nº 1',priceKg:24.90,
+      info:['Resfriado','Grelha','Airfryer'],
+      desc:'Filé limpinho pra grelha, airfryer ou frango desfiado. Peça em filés, picado em cubos ou moído — do jeito que a receita pede.',
+      preps:[['file','Em filés'],['cubos','Picado em cubos'],['inteiro','Inteiro'],['moido','Moído']]},
+    'moida':{name:'Carne moída 1ª',img:'/assets/img-abad36d09221.jpg',tag:'Na hora',priceKg:49.90,
+      info:['Resfriado','Moída na hora','Panela'],
+      desc:'Moída na hora, do seu jeito: fina pro molho, grossa pro hambúrguer caseiro ou já moldada, pronta pra chapa.',
+      preps:[['moido','Moída fina'],['moido','Moída grossa'],['hamburguer','Moldada p/ hambúrguer']]},
+    'kit-eco':{name:'Kit econômico',img:'/assets/img-4f2d9e0e67f3.webp',tag:'10 bandejas',unit:true,price:179.90,unitLabel:'kit',
+      info:['10 bandejas','Semana inteira'],
+      desc:'Dez bandejas sortidas pra resolver a semana inteira sem voltar ao açougue. É só escolher quantos kits quer.',
+      preps:[]},
+    'picanha':{name:'Picanha',img:'/assets/img-892968f0a332.jpg',tag:'Estrela da grelha',priceKg:null,
+      info:['Resfriado','Grelha','Churrasco'],
+      desc:'A estrela da grelha, cortada na espessura que você pede: fatiada pra brasa, em bifes ou a peça inteira pra assar devagar.',
+      preps:[['fatiado','Fatiada'],['inteiro','Inteira'],['bifes','Em bifes'],['picado','Picada']]},
+    'linguica':{name:'Linguiça toscana',img:'/assets/img-76bd0d7ed46c.jpg',tag:'Entrada obrigatória',priceKg:null,
+      info:['Resfriado','Grelha','Churrasco'],
+      desc:'Entrada obrigatória de todo churrasco que se respeita. Inteira nos gomos, fatiada ou picada pro espeto.',
+      preps:[['gomos','Inteira (gomos)'],['fatiado','Fatiada'],['picado','Picada p/ espeto']]},
+    'costela':{name:'Costela bovina',img:'/assets/img-d5289589baf2.webp',tag:'Sem pressa',priceKg:null,
+      info:['Resfriado','Forno','Churrasco'],
+      desc:'Pra assar sem pressa, até desmanchar no garfo. Inteira, fatiada em ripas ou picada pra panela.',
+      preps:[['inteiro','Inteira'],['ripas','Fatiada em ripas'],['picado','Picada']]},
+    'frango':{name:'Frango temperado',img:'/assets/img-960aa509af14.jpg',tag:'Temperado da casa',priceKg:null,
+      info:['Temperado','Grelha','Forno'],
+      desc:'Temperado da casa, pronto pra brasa ou pro forno. Picado, inteiro ou em filés — você escolhe o corte e o peso.',
+      preps:[['picado','Picado'],['inteiro','Inteiro'],['file','Em filés']]},
+    'acem':{name:'Acém com osso',img:'/assets/img-36b01a88a617.jpg',tag:'Panela e refogado',priceKg:37.90,
+      info:['Resfriado','Panela','Refogado'],
+      desc:'Da parte dianteira do boi, no peito e na base do pescoço. Perfeito pra cozidos, ensopados e carne de panela que desmancha.',
+      preps:[['fatiado','Fatiado'],['inteiro','Inteiro'],['picado','Picado'],['moido','Moído']]},
+    'prime-rib':{name:'Prime rib',img:'/assets/img-36b01a88a617.jpg',tag:'Corte nobre',priceKg:null,
+      info:['Resfriado','Grelha'],desc:'Corte nobre com osso, marmorizado e suculento. Inteiro pra impressionar ou em bifes altos pra grelha.',
+      preps:[['inteiro','Inteiro'],['bifes','Em bifes'],['fatiado','Fatiado']]},
+    'tomahawk':{name:'Tomahawk',img:'/assets/img-555f2dfce553.jpg',tag:'Corte nobre',priceKg:null,
+      info:['Resfriado','Grelha'],desc:'O corte do osso longo, pra grelhar inteiro e fatiar na tábua na frente da turma.',
+      preps:[['inteiro','Inteiro'],['fatiado','Fatiado'],['bifes','Em bifes']]},
+    'chorizo':{name:'Bife de chorizo',img:'/assets/img-892968f0a332.jpg',tag:'Corte nobre',priceKg:null,
+      info:['Resfriado','Grelha'],desc:'Maciez e sabor de churrascaria, com aquela capa de gordura que derrete na brasa.',
+      preps:[['bifes','Em bifes'],['inteiro','Inteiro'],['fatiado','Fatiado'],['picado','Picado']]},
+    'fraldinha':{name:'Fraldinha',img:'/assets/img-36b01a88a617.jpg',tag:'Suculenta',priceKg:null,
+      info:['Resfriado','Grelha'],desc:'Suculenta e cheia de sabor, ótima fatiada contra a fibra depois de sair da brasa.',
+      preps:[['inteiro','Inteira'],['fatiado','Fatiada'],['picado','Picada'],['moido','Moída']]},
+    'alcatra':{name:'Alcatra',img:'/assets/img-555f2dfce553.jpg',tag:'Versátil',priceKg:null,
+      info:['Resfriado','Grelha','Panela'],desc:'A versátil do balcão: vira bife do dia a dia, picadinho, moída ou vai inteira pra brasa.',
+      preps:[['bifes','Em bifes'],['inteiro','Inteira'],['fatiado','Fatiada'],['picado','Picado'],['moido','Moída']]},
+    'coracao':{name:'Coração de frango',img:'/assets/img-960aa509af14.jpg',tag:'No espeto',priceKg:null,
+      info:['Resfriado','Grelha'],desc:'Clássico do churrasco brasileiro. Inteiro, picado ou já no espeto, pronto pra brasa.',
+      preps:[['inteiro','Inteiro'],['espeto','No espeto'],['picado','Picado']]},
+    'defumar':{name:'Peça inteira p/ defumar',img:'/assets/img-d5289589baf2.webp',tag:'Defumação',priceKg:null,
+      info:['Resfriado','Defumador'],desc:'Peça inteira pra defumar sem pressa, do seu tamanho. O açougueiro separa a melhor do balcão pra você.',
+      preps:[['inteiro','Inteira'],['fatiado','Fatiada'],['picado','Picada']]},
+    'kit5':{name:'Kit churrasco p/ 5 pessoas',img:'/assets/img-4f2d9e0e67f3.webp',tag:'≈ 2 kg de carne',unit:true,price:null,unitLabel:'kit',
+      info:['Picanha ou alcatra','Linguiça','Frango','Pão de alho'],
+      desc:'Churrasco em família: cerca de 2 kg de carne, ideal pro almoço de domingo. Escolha quantos kits quer.',preps:[]},
+    'kit10':{name:'Kit churrasco p/ 10 pessoas',img:'/assets/img-555f2dfce553.jpg',tag:'Mais pedido · ≈ 4 kg',unit:true,price:null,unitLabel:'kit',
+      info:['Picanha + costela','Linguiça e coração','Frango','Pão de alho + farofa'],
+      desc:'Turma reunida: cerca de 4 kg de carne e ninguém sai com fome. Escolha quantos kits quer.',preps:[]},
+    'kit20':{name:'Kit churrasco p/ 20 pessoas',img:'/assets/img-892968f0a332.jpg',tag:'≈ 8 kg de carne',unit:true,price:null,unitLabel:'kit',
+      info:['Costela janela','Picanha e fraldinha','Linguiça, coração e frango','Carvão e acompanhamentos'],
+      desc:'Festa de verdade: cerca de 8 kg de carne. Encomende com antecedência e retire tudo separado.',preps:[]}
+  };
+  function fmtWeight(g){
+    if(g<1000)return g+' g';
+    var kg=(g/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'').replace('.',',');
+    return kg+' kg';
+  }
+  /* desenhos de linha de cada preparo, igual ao print deles */
+  function prepIcon(kind){
+    var paths={
+      fatiado:'<path d="M6 30c7-11 20-16 30-11-1 9-13 16-25 14z"/><path d="M14 33c7-10 19-15 28-11-1 8-12 14-23 13z"/><path d="M22 35c6-8 16-12 24-9-1 7-10 12-19 11z"/>',
+      inteiro:'<path d="M8 22c0-8 10-13 22-13s20 5 20 12-9 12-21 12S8 29 8 22z"/><ellipse cx="29" cy="21" rx="10" ry="5.5"/>',
+      picado:'<path d="M8 26l9-5 8 4-2 9-9 3z"/><path d="M28 14l10-4 8 6-4 9-10 1z"/><path d="M30 30l9-3 7 5-3 7-9 1z"/><path d="M12 12l7-3 5 5-4 6-7-1z"/>',
+      cubos:'<path d="M8 26l9-5 8 4-2 9-9 3z"/><path d="M28 14l10-4 8 6-4 9-10 1z"/><path d="M30 30l9-3 7 5-3 7-9 1z"/><path d="M12 12l7-3 5 5-4 6-7-1z"/>',
+      moido:'<path d="M8 34c3-12 12-20 21-20s18 8 21 20z"/><path d="M16 28c3-3 6 2 9-1s6 2 9-1 6 2 8 0"/><path d="M20 20c3-3 5 2 8-1s5 2 8 0"/>',
+      bifes:'<path d="M6 16c0-6 8-10 17-10s15 4 15 9-7 9-16 9S6 21 6 16z"/><ellipse cx="22" cy="15" rx="7" ry="4"/><path d="M20 32c0-6 8-10 17-10s15 4 15 9-7 9-16 9-16-3-16-8z"/><ellipse cx="36" cy="31" rx="7" ry="4"/>',
+      file:'<path d="M6 26c10-12 30-17 46-12-4 12-22 20-38 17z"/><path d="M16 27c9-7 22-10 32-8"/>',
+      gomos:'<ellipse cx="18" cy="16" rx="12" ry="7" transform="rotate(-18 18 16)"/><ellipse cx="38" cy="28" rx="12" ry="7" transform="rotate(-18 38 28)"/><path d="M28 12l4 6M48 24l4 6"/>',
+      ripas:'<path d="M10 8v28M22 6v30M34 6v30M46 8v28"/><path d="M6 14c14-5 30-5 44 0M6 30c14 5 30 5 44 0"/>',
+      espeto:'<path d="M8 38L50 6"/><circle cx="20" cy="29" r="6"/><circle cx="31" cy="21" r="6"/><circle cx="42" cy="13" r="6"/>',
+      hamburguer:'<path d="M10 16c6-7 30-7 36 0z"/><path d="M8 24h40M10 32c6 5 30 5 36 0z"/>'
+    };
+    return '<svg viewBox="0 0 56 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[kind]||paths.inteiro)+'</svg>';
+  }
+
+  /* carrinho: item por peso guarda grams+preparo; kit guarda qty */
+  var cart=[];
+  var lastPrep={};
+  function bumpCart(){
+    var btn=$('#openCart'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+  }
+  function addWeight(id,prep,grams,quiet){
+    var prod=PRODUCTS[id]; lastPrep[id]=prep;
+    var found=null;
+    cart.forEach(function(i){if(i.productId===id&&i.grams!=null&&i.prep===prep)found=i});
+    if(found)found.grams+=grams;
+    else cart.push({productId:id,name:prod.name,prep:prep,grams:grams,priceKg:prod.priceKg,qty:1});
+    renderCart(); bumpCart();
+    if(!quiet)toast('Adicionado: '+prod.name+' · '+prep.toLowerCase()+' · '+fmtWeight(grams));
+  }
+  function addUnit(id,qty,quiet){
+    var prod=PRODUCTS[id], found=null;
+    cart.forEach(function(i){if(i.productId===id&&i.grams==null)found=i});
+    if(found)found.qty+=qty;
+    else cart.push({productId:id,name:prod.name,prep:null,grams:null,price:prod.price,qty:qty,unitLabel:prod.unitLabel||'un'});
+    renderCart(); bumpCart();
+    if(!quiet)toast('Adicionado: '+qty+'x '+prod.name);
+  }
+  function productAgg(id){
+    var grams=0,qty=0,lines=0;
+    cart.forEach(function(i){
+      if(i.productId!==id)return;
+      lines++;
+      if(i.grams!=null)grams+=i.grams; else qty+=i.qty;
+    });
+    return {grams:grams,qty:qty,lines:lines};
+  }
+  function quickPlus(id){
+    var prod=PRODUCTS[id];
+    if(prod.unit){addUnit(id,1,true);toast('+1 '+prod.name);return}
+    var prep=lastPrep[id]||prod.preps[0][1];
+    addWeight(id,prep,500,true);
+    toast('+500 g de '+prod.name+' ('+prep.toLowerCase()+') · total '+fmtWeight(productAgg(id).grams));
+  }
+  function quickMinus(id){
+    var prod=PRODUCTS[id];
+    if(prod.unit){
+      for(var k=cart.length-1;k>=0;k--){
+        if(cart[k].productId===id&&cart[k].grams==null){
+          cart[k].qty--; if(cart[k].qty<1)cart.splice(k,1);
+          break;
+        }
+      }
+      renderCart(); bumpCart();
+      if(!productAgg(id).lines)toast('Removido: '+prod.name);
+      return;
+    }
+    for(var j=cart.length-1;j>=0;j--){
+      if(cart[j].productId===id&&cart[j].grams!=null){
+        cart[j].grams-=500;
+        if(cart[j].grams<100)cart.splice(j,1);
+        break;
+      }
+    }
+    renderCart(); bumpCart();
+    var agg=productAgg(id);
+    toast(agg.grams?('−500 g de '+prod.name+' · restam '+fmtWeight(agg.grams)):('Removido: '+prod.name));
+  }
+
+  /* + e − direto no card: + soma 500 g, − tira 500 g */
+  var cardControls=[];
+  $$('.card[data-product]').forEach(function(card){
+    var id=card.dataset.product, btn=$('.add',card);
+    var stepper=document.createElement('div');
+    stepper.className='qty-card';
+    stepper.innerHTML='<button type="button" aria-label="Tirar 500 gramas">−</button>'+
+      '<span class="q"><span class="qn">1 kg</span><small>✓ na lista</small></span>'+
+      '<button type="button" aria-label="Colocar mais 500 gramas">+</button>';
+    btn.parentNode.insertBefore(stepper,btn.nextSibling);
+    stepper.children[0].onclick=function(e){e.stopPropagation();quickMinus(id)};
+    stepper.children[2].onclick=function(e){e.stopPropagation();quickPlus(id)};
+    cardControls.push({btn:btn,stepper:stepper,qEl:stepper.children[1],qn:stepper.querySelector('.qn'),id:id,card:card});
+    card.addEventListener('click',function(){openSheet(id)});
+  });
+  function syncCardSteppers(){
+    cardControls.forEach(function(c){
+      var agg=productAgg(c.id), prod=PRODUCTS[c.id];
+      var label=prod.unit?(agg.qty+' '+(agg.qty===1?'kit':'kits')):fmtWeight(agg.grams);
+      var has=agg.lines>0, was=c.stepper.classList.contains('show');
+      c.btn.classList.toggle('hide',has);
+      c.stepper.classList.toggle('show',has);
+      c.card.classList.toggle('in-cart',has);
+      if(has&&c.qn.textContent!==label){
+        c.qn.textContent=label;
+        if(was){c.qEl.classList.remove('tick');void c.qEl.offsetWidth;c.qEl.classList.add('tick')}
+      }
+    });
+    /* cortes, chips e kits mostram o que ja esta na lista */
+    $$('.corte[data-product]').forEach(function(el){
+      var agg=productAgg(el.dataset.product), sub=$('.info span',el), plus=$('.plus',el);
+      if(!el.dataset.sub)el.dataset.sub=sub.textContent;
+      el.classList.toggle('in-cart',agg.lines>0);
+      plus.textContent=agg.lines?'✓':'+';
+      sub.textContent=agg.lines?('Na lista · '+fmtWeight(agg.grams)):el.dataset.sub;
+    });
+    $$('.chip[data-product]').forEach(function(el){
+      var agg=productAgg(el.dataset.product);
+      if(!el.dataset.label)el.dataset.label=el.textContent;
+      el.classList.toggle('in-cart',agg.lines>0);
+      el.textContent=agg.lines?('✓ '+el.dataset.label.replace('+ ','')+' · '+fmtWeight(agg.grams)):el.dataset.label;
+    });
+    $$('.kit button[data-product]').forEach(function(el){
+      var agg=productAgg(el.dataset.product);
+      el.textContent=agg.lines?('✓ Na lista · '+agg.qty+(agg.qty===1?' kit':' kits')+' — adicionar mais'):'Quero esse kit';
+    });
+  }
+  $$('.corte[data-product], .chip[data-product], .kit button[data-product]').forEach(function(el){
+    el.addEventListener('click',function(){openSheet(el.dataset.product)});
+  });
+
+  function renderCart(){
+    syncCardSteppers();
+    var t=cartTotals();
+    var badge=$('#cartCount'); badge.textContent=t.count; badge.classList.toggle('show',t.count>0);
+    var box=$('#cartItems'), foot=$('#cartFoot');
+    if(!cart.length){
+      box.innerHTML='<div class="empty">Sua lista tá vazia.<br>Escolha os cortes, o preparo e o peso, agende o dia e a hora, e garanta com sinal de 50%. 🔥</div>';
+      foot.innerHTML='<button class="btn btn-ouro" data-go="inicio">Ver os mais vendidos</button>'; fillSched(); renderResumo(); return;
+    }
+    box.innerHTML=cart.map(function(i,idx){
+      var total=itemTotal(i), detail, label;
+      if(i.grams!=null){
+        detail=i.prep+' · '+(i.priceKg!=null?fmt(i.priceKg)+'/kg':'preço do dia na loja')+(total!=null?' · '+fmt(total):'');
+        label='<b class="weight-label">'+fmtWeight(i.grams)+'</b>';
+      }else{
+        detail=(i.price!=null?fmt(i.price)+' cada':'preço a confirmar na loja')+(total!=null&&i.qty>1?' · '+fmt(total):'');
+        label='<b>'+i.qty+'</b>';
+      }
+      return '<div class="item"><div class="nm"><b>'+i.name+'</b><span>'+detail+'</span></div>'+
+        '<div class="qty"><button type="button" data-dec="'+idx+'" aria-label="Diminuir">−</button>'+label+
+        '<button type="button" data-inc="'+idx+'" aria-label="Aumentar">+</button></div></div>';
+    }).join('');
+    var safeName=custName.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    foot.innerHTML=
+      '<div class="sched-mini"><label>Dia da retirada</label><div class="chips" id="drawerDay"></div>'+
+      '<label>Horário</label><div class="chips" id="drawerTime"></div></div>'+
+      '<input class="name-input" id="custName" type="text" placeholder="Seu nome (pra loja separar no seu nome)" value="'+safeName+'" autocomplete="name">'+
+      '<div class="sinal-box">'+
+        (t.total>0
+          ? '<div class="row"><span>Subtotal'+(t.unpriced?' (itens com preço)':'')+'</span><b>'+fmt(t.total)+'</b></div>'+
+            '<div class="row sinal"><span>Sinal de 50% pra garantir</span><b>'+fmt(t.total/2)+'</b></div>'+
+            '<div class="row"><span>Restante na retirada</span><b>'+fmt(t.total/2)+'</b></div>'
+          : '<div class="row sinal"><span>Sinal de 50%</span><b>a confirmar</b></div>'+
+            '<div class="row"><span>Preço do dia</span><b>loja confirma</b></div>')+
+      '</div>'+
+      '<button class="btn btn-ouro" id="copyOrder">Confirmar encomenda com a loja</button>'+
+      '<button class="btn btn-line" id="clearOrder">Limpar lista</button>';
+    fillSched(); renderResumo();
+    $$('[data-inc]',box).forEach(function(b){b.onclick=function(){
+      var i=cart[+b.dataset.inc];
+      if(i.grams!=null)i.grams+=100; else i.qty++;
+      renderCart();
+    }});
+    $$('[data-dec]',box).forEach(function(b){b.onclick=function(){
+      var idx=+b.dataset.dec, i=cart[idx];
+      if(i.grams!=null){i.grams-=100; if(i.grams<100)cart.splice(idx,1)}
+      else{i.qty--; if(i.qty<1)cart.splice(idx,1)}
+      renderCart();
+    }});
+    $('#custName').oninput=function(){custName=this.value};
+    $('#clearOrder').onclick=function(){cart=[];renderCart();toast('Lista limpa')};
+    $('#copyOrder').onclick=function(){
+      if(!sched.time){
+        toast('Escolha o horário de retirada 😉');
+        var tc=$('#drawerTime'); tc.classList.remove('shake'); void tc.offsetWidth; tc.classList.add('shake');
+        return;
+      }
+      var lines=['Olá, Açougue 500! Quero agendar uma encomenda:',''];
+      cart.forEach(function(i){
+        var total=itemTotal(i);
+        if(i.grams!=null){
+          lines.push('• '+i.name+' — '+i.prep.toLowerCase()+' · '+fmtWeight(i.grams)+
+            (total!=null?' — '+fmt(total):' (preço do dia)'));
+        }else{
+          lines.push('• '+i.qty+'x '+i.name+(total!=null?' — '+fmt(total):''));
+        }
+      });
+      lines.push('','📅 Retirada: '+dayLong(sched.day)+' às '+sched.time);
+      if(custName.trim())lines.push('👤 Nome: '+custName.trim());
+      if(t.total>0){
+        lines.push('','Subtotal: '+fmt(t.total)+(t.unpriced?' (+ itens com preço do dia)':''));
+        lines.push('💰 Sinal de 50% pra garantir: '+fmt(t.total/2));
+        lines.push('Restante na retirada: '+fmt(t.total/2));
+      }else{
+        lines.push('','💰 Sinal de 50%: pode confirmar o total e o valor do sinal?');
+      }
+      lines.push('','Pode confirmar a encomenda e me passar a chave Pix do sinal? Obrigado!');
+      var text=lines.join('\n');
+      function done(){toast('Encomenda copiada! Abrindo o Instagram da loja…');setTimeout(function(){window.open('https://www.instagram.com/acougue500','_blank')},700)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}
+      else fallback();
+      function fallback(){
+        var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy')}catch(e){}
+        ta.remove();done();
+      }
+    };
+  }
+  renderCart();
+
+  /* folha do produto: preparo + peso em gramas ou kg */
+  var sheetState={id:null,prep:null,grams:1000,unit:'g',qty:1};
+  var sheetReturnFocus=null;
+  var PRESETS=[300,500,700,1000,1500,2000,3000];
+  function sheetProd(){return PRODUCTS[sheetState.id]}
+  function openSheet(id){
+    var prod=PRODUCTS[id]; if(!prod)return;
+    sheetState={id:id,prep:prod.preps.length?(lastPrep[id]||prod.preps[0][1]):null,grams:1000,unit:'g',qty:1};
+    sheetReturnFocus=document.activeElement;
+    $('#sheetImg').src=prod.img; $('#sheetImg').alt=prod.name;
+    $('#sheetTag').textContent=prod.tag||'';
+    $('#sheetTag').style.display=prod.tag?'':'none';
+    $('#sheetTitle').textContent=prod.name;
+    $('#sheetInfo').innerHTML=prod.info.map(function(t){return '<span>'+t+'</span>'}).join('');
+    $('#sheetDesc').textContent=prod.desc;
+    if(prod.unit){
+      $('#sheetPrice').innerHTML=prod.price!=null
+        ? '<b>'+fmt(prod.price)+' <small>/'+prod.unitLabel+'</small></b>'
+        : '<b style="font-size:20px">preço a confirmar</b><span>a loja confirma na encomenda</span>';
+    }else if(prod.priceKg!=null){
+      $('#sheetPrice').innerHTML='<b>'+fmt(prod.priceKg)+' <small>/kg</small></b><span>≈ '+fmt(prod.priceKg/10)+' a cada 100 g</span>';
+    }else{
+      $('#sheetPrice').innerHTML='<b style="font-size:20px">preço do dia</b><span>a loja confirma o kg na encomenda</span>';
+    }
+    $('#prepSec').style.display=prod.preps.length?'':'none';
+    $('#prepGrid').innerHTML=prod.preps.map(function(pr){
+      return '<button type="button" class="prep" data-prep="'+pr[1]+'" aria-pressed="false">'+
+        '<span class="prep-check">✓</span>'+prepIcon(pr[0])+'<b>'+pr[1]+'</b></button>';
+    }).join('');
+    $$('#prepGrid .prep').forEach(function(b){
+      b.onclick=function(){sheetState.prep=b.dataset.prep;renderSheet()};
+    });
+    $('#weightTitle').innerHTML=prod.unit
+      ? 'Quantos kits você quer?<small>Escolha a quantidade — o resto a gente separa pra você.</small>'
+      : 'Quanto você quer?<small>Escolha em gramas ou kg — o preço é calculado pelo peso.</small>';
+    $('#weightControls').hidden=!!prod.unit;
+    $('#qtyControls').hidden=!prod.unit;
+    $('#weightPresets').innerHTML=PRESETS.map(function(g){
+      return '<button type="button" class="chip" data-grams="'+g+'">'+fmtWeight(g)+'</button>';
+    }).join('');
+    $$('#weightPresets .chip').forEach(function(c){
+      c.onclick=function(){sheetState.grams=+c.dataset.grams;renderSheet()};
+    });
+    renderSheet();
+    $('#sheetBackdrop').classList.add('open');
+    var sheet=$('#sheet'); sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false');
+    document.body.classList.add('lock');
+    $('.sheet-scroll',sheet).scrollTop=0;
+    $('#sheetClose').focus();
+  }
+  function closeSheet(){
+    $('#sheetBackdrop').classList.remove('open');
+    var sheet=$('#sheet'); sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true');
+    document.body.classList.remove('lock');
+    if(sheetReturnFocus&&sheetReturnFocus.focus)sheetReturnFocus.focus();
+  }
+  function renderSheet(){
+    var prod=sheetProd(); if(!prod)return;
+    $$('#prepGrid .prep').forEach(function(b){
+      var on=b.dataset.prep===sheetState.prep;
+      b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    var addBtn=$('#sheetAdd');
+    if(prod.unit){
+      $('#qtyInput').value=sheetState.qty;
+      $('#qtyUnitLabel').textContent=sheetState.qty===1?prod.unitLabel:prod.unitLabel+'s';
+      var totalU=prod.price!=null?prod.price*sheetState.qty:null;
+      $('#qtyNote').innerHTML=totalU!=null
+        ? sheetState.qty+' x '+fmt(prod.price)+' = <b>'+fmt(totalU)+'</b>'
+        : 'A loja confirma o preço do kit ao receber a encomenda.';
+      $('#sheetTotalLabel').textContent='Total';
+      $('#sheetTotal').textContent=totalU!=null?fmt(totalU):'a confirmar';
+      $('#sheetTotalSub').textContent=sheetState.qty+' '+(sheetState.qty===1?prod.unitLabel:prod.unitLabel+'s');
+      addBtn.disabled=sheetState.qty<1;
+      addBtn.textContent='Adicionar à lista';
+      return;
+    }
+    var g=sheetState.grams;
+    $$('#weightPresets .chip').forEach(function(c){
+      c.classList.toggle('on',+c.dataset.grams===g);
+    });
+    $$('.unit-toggle button').forEach(function(b){
+      b.classList.toggle('on',b.dataset.unit===sheetState.unit);
+    });
+    var input=$('#weightInput');
+    if(document.activeElement!==input){
+      input.value=sheetState.unit==='g'?String(g):(g/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'').replace('.',',');
+    }
+    $('#weightUnitLabel').textContent=sheetState.unit;
+    $('#weightRange').value=Math.min(5000,Math.max(100,g));
+    var total=prod.priceKg!=null?prod.priceKg*g/1000:null;
+    $('#weightNote').innerHTML=total!=null
+      ? fmtWeight(g)+' x '+fmt(prod.priceKg)+'/kg = <b>'+fmt(total)+'</b><br>≈ '+fmt(prod.priceKg/10)+' a cada 100 g'
+      : 'Preço do dia: a loja confirma o valor de <b>'+fmtWeight(g)+'</b> ao receber a encomenda.';
+    $('#sheetTotalLabel').textContent='Total · '+fmtWeight(g);
+    $('#sheetTotal').textContent=total!=null?fmt(total):'preço do dia';
+    $('#sheetTotalSub').textContent=sheetState.prep||'';
+    addBtn.disabled=g<100||!sheetState.prep;
+    addBtn.textContent=total!=null?('Adicionar · '+fmt(total)):'Adicionar à lista';
+  }
+  function setGrams(g){
+    sheetState.grams=Math.min(10000,Math.max(0,Math.round(g/10)*10));
+    renderSheet();
+  }
+  $('#sheetClose').onclick=closeSheet;
+  $('#sheetBackdrop').onclick=closeSheet;
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&$('#sheet').classList.contains('open'))closeSheet();
+  });
+  $$('.unit-toggle button').forEach(function(b){
+    b.onclick=function(){sheetState.unit=b.dataset.unit;renderSheet()};
+  });
+  $('#wMinus').onclick=function(){setGrams(sheetState.grams-100)};
+  $('#wPlus').onclick=function(){setGrams(sheetState.grams+100)};
+  $('#weightRange').addEventListener('input',function(){setGrams(+this.value)});
+  $('#weightInput').addEventListener('input',function(){
+    var v=parseFloat(this.value.replace(',','.'));
+    if(isNaN(v)){sheetState.grams=0;renderSheet();return}
+    sheetState.grams=Math.min(10000,Math.max(0,Math.round((sheetState.unit==='g'?v:v*1000)/10)*10));
+    renderSheet();
+  });
+  $('#weightInput').addEventListener('blur',function(){
+    if(sheetState.grams<100)sheetState.grams=100;
+    renderSheet();
+  });
+  $('#qMinus').onclick=function(){sheetState.qty=Math.max(1,sheetState.qty-1);renderSheet()};
+  $('#qPlus').onclick=function(){sheetState.qty=Math.min(50,sheetState.qty+1);renderSheet()};
+  $('#qtyInput').addEventListener('input',function(){
+    var v=parseInt(this.value,10);
+    sheetState.qty=isNaN(v)?0:Math.min(50,v);
+    renderSheet();
+  });
+  $('#qtyInput').addEventListener('blur',function(){
+    if(sheetState.qty<1)sheetState.qty=1;
+    renderSheet();
+  });
+  $('#sheetAdd').onclick=function(){
+    var prod=sheetProd(); if(!prod)return;
+    if(prod.unit)addUnit(sheetState.id,sheetState.qty);
+    else addWeight(sheetState.id,sheetState.prep,sheetState.grams);
+    closeSheet();
+  };
+
+  /* abas de verdade: cada uma troca de tela */
+  var TAB_TITLES={kits:'Kits & monte seu churrasco',agendar:'Agendar retirada',encomenda:'Sua encomenda'};
+  function goTab(name,anchor){
+    $$('[data-tab]').forEach(function(el){
+      el.classList.toggle('on',el.dataset.tab.split(' ').indexOf(name)>=0);
+    });
+    $$('.bottombar [data-go]').forEach(function(b){
+      b.classList.toggle('on',b.dataset.go===name);
+      if(b.dataset.go===name)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+    });
+    if(TAB_TITLES[name])$('#tabTitle').textContent=TAB_TITLES[name];
+    var target=anchor?document.getElementById(anchor):null;
+    if(target){
+      setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'})},60);
+    }else{
+      var de=document.documentElement, old=de.style.scrollBehavior;
+      de.style.scrollBehavior='auto'; window.scrollTo(0,0); de.style.scrollBehavior=old;
+    }
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest?e.target.closest('[data-go]'):null;
+    if(!el)return;
+    e.preventDefault();
+    goTab(el.dataset.go,el.dataset.anchor);
+  });
+
+  /* monte meu churrasco */
+  var people=8;
+  var options=[
+    {id:'picanha',label:'Picanha',per:0.16,unit:'kg',name:'Picanha'},
+    {id:'costela',label:'Costela',per:0.14,unit:'kg',name:'Costela bovina'},
+    {id:'linguica',label:'Linguiça',per:0.10,unit:'kg',name:'Linguiça toscana'},
+    {id:'frango',label:'Frango',per:0.12,unit:'kg',name:'Frango p/ churrasco'},
+    {id:'coracao',label:'Coração',per:0.06,unit:'kg',name:'Coração de frango'},
+    {id:'pao',label:'Pão de alho',per:0.5,unit:'un',name:'Pão de alho'},
+    {id:'carvao',label:'Carvão',per:0.25,unit:'kg',name:'Carvão'},
+    {id:'farofa',label:'Farofa + vinagrete',per:0,unit:'kit',name:'Farofa e vinagrete'}
+  ];
+  var chosen={picanha:true,linguica:true,frango:true,pao:true,carvao:true};
+  var chipsBox=$('#chips');
+  options.forEach(function(o){
+    var c=document.createElement('button');
+    c.className='chip'+(chosen[o.id]?' on':''); c.textContent=o.label; c.type='button';
+    c.onclick=function(){chosen[o.id]=!chosen[o.id];c.classList.toggle('on',!!chosen[o.id]);calc()};
+    chipsBox.appendChild(c);
+  });
+  function qtyText(o){
+    if(o.unit==='kit')return '1 kit';
+    var q=o.per*people;
+    if(o.unit==='un')return Math.max(1,Math.round(q))+' un';
+    return (q<1?Math.round(q*1000)+' g':q.toFixed(1).replace('.',',')+' kg');
+  }
+  function calc(){
+    $('#peopleNum').textContent=people;
+    var sel=options.filter(function(o){return chosen[o.id]});
+    var meatKg=sel.reduce(function(a,o){return a+(o.unit==='kg'&&o.id!=='carvao'?o.per*people:0)},0);
+    if(!sel.length){$('#result').innerHTML='Escolha pelo menos um item pra gente calcular. 😉';return}
+    $('#result').innerHTML=
+      '<span class="total-kg">≈ '+meatKg.toFixed(1).replace('.',',')+' kg de carne</span> pra '+people+' pessoas<br>'+
+      sel.map(function(o){return '• '+o.name+': <b>'+qtyText(o)+'</b>'}).join('<br>');
+  }
+  $('#minus').onclick=function(){if(people>1){people--;calc()}};
+  $('#plus').onclick=function(){if(people<60){people++;calc()}};
+  calc();
+  $('#sendMonte').onclick=function(){
+    var sel=options.filter(function(o){return chosen[o.id]});
+    if(!sel.length){toast('Escolha o que vai ter no churrasco');return}
+    sel.forEach(function(o){
+      var name=o.name+' — '+qtyText(o)+' (churrasco p/ '+people+')';
+      var found=null; cart.forEach(function(i){if(i.name===name)found=i});
+      if(!found)cart.push({productId:null,name:name,prep:null,grams:null,price:null,qty:1});
+    });
+    renderCart(); goTab('agendar'); toast('Churrasco na lista! Agora escolha dia e hora 🔥');
+  };
+})();
+</script>
+</body>
+</html>
