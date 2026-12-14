@@ -1,0 +1,1 @@
+{"description":"Página do Açougue 500 — kits de churrasco, cortes e encomenda agendada","engines":{"node":">=18"},"main":"server.js","name":"acougue-500","scripts":{"start":"node server.js"},"version":"1.0.0"}
