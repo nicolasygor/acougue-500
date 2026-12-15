@@ -179,7 +179,7 @@ h2 em{font-style:normal;color:var(--ouro)}
   padding:9px 15px;font-weight:700;font-size:14px;transition:background .2s,border-color .2s,color .2s,transform .15s}
 .chip:active{transform:scale(.96)}
 .chip:disabled{opacity:.32;cursor:default}
-.chip.past{color:#ff6b5e;border-color:rgba(255,107,94,.45);text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.chip.past,.chip.full{color:#ff6b5e;border-color:rgba(255,107,94,.45);text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
 .chip.on{background:var(--ouro);border-color:var(--ouro);color:#191919}
 .result{background:#131313;border:1px dashed var(--linha);border-radius:18px;padding:18px 20px;margin:20px 0;line-height:1.75;font-size:15.5px}
 .result b{color:var(--ouro2)}
@@ -846,9 +846,23 @@ body.lock{overflow:hidden}
     d.setHours(+parts[0],+parts[1],0,0);
     return d.getTime()<Date.now()+30*60000;
   }
+  /* demanda do dia: horário que lotou risca em vermelho igual ao que já
+     passou; sem rede, fica sem marca e o servidor ainda barra ao enviar */
+  var fullTimes=[];
+  function isoDate(d){
+    return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  }
+  function fetchAvailability(){
+    var date=isoDate(dayDate(sched.day));
+    fetch('/api/availability?date='+date).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d||d.date!==date||date!==isoDate(dayDate(sched.day)))return; /* dia trocou no caminho */
+      fullTimes=Array.isArray(d.fullTimes)?d.fullTimes:[];
+      fillSched(); renderResumo();
+    }).catch(function(){});
+  }
   function fillSched(){
     var slots=slotsFor(dayDate(sched.day));
-    if(sched.time&&(slots.indexOf(sched.time)<0||timePast(sched.time)))sched.time=null;
+    if(sched.time&&(slots.indexOf(sched.time)<0||timePast(sched.time)||fullTimes.indexOf(sched.time)>=0))sched.time=null;
     [['#dayChips','#timeChips'],['#drawerDay','#drawerTime']].forEach(function(pair){
       var dc=$(pair[0]), tc=$(pair[1]);
       if(dc){
@@ -856,18 +870,19 @@ body.lock{overflow:hidden}
         for(var off=0;off<7;off++)(function(off){
           var c=document.createElement('button');c.type='button';
           c.className='chip'+(sched.day===off?' on':'');c.textContent=dayShort(off);
-          c.onclick=function(){sched.day=off;fillSched();renderResumo()};
+          c.onclick=function(){sched.day=off;fullTimes=[];fillSched();renderResumo();fetchAvailability()};
           dc.appendChild(c);
         })(off);
       }
       if(tc){
         tc.innerHTML='';
         slots.forEach(function(t){
-          var past=timePast(t);
+          var past=timePast(t), full=fullTimes.indexOf(t)>=0;
           var c=document.createElement('button');c.type='button';
-          c.className='chip'+(sched.time===t?' on':'')+(past?' past':'');c.textContent=t;
-          c.disabled=past;
+          c.className='chip'+(sched.time===t?' on':'')+(past?' past':'')+(full?' full':'');c.textContent=t;
+          c.disabled=past||full;
           if(past)c.setAttribute('aria-label',t+' — horário já passou');
+          else if(full)c.setAttribute('aria-label',t+' — lotado');
           c.onclick=function(){sched.time=t;fillSched();renderResumo()};
           tc.appendChild(c);
         });
@@ -880,8 +895,9 @@ body.lock{overflow:hidden}
       HOURS=d.hours; renderOpenLabel(); fillSched(); renderResumo();
     }
   }).catch(function(){});
-  /* com a página aberta, horário que passa risca sozinho */
-  setInterval(function(){renderOpenLabel();fillSched();renderResumo()},60000);
+  fetchAvailability();
+  /* com a página aberta, horário que passa (ou lota) risca sozinho */
+  setInterval(function(){renderOpenLabel();fillSched();renderResumo();fetchAvailability()},60000);
   function itemTotal(i){
     if(i.grams!=null)return i.priceKg!=null?i.priceKg*i.grams/1000:null;
     return i.price!=null?i.price*i.qty:null;
@@ -1267,6 +1283,7 @@ body.lock{overflow:hidden}
           return r.json().catch(function(){return{}}).then(function(data){
             toast(data.error||'Confira a encomenda e tente de novo.');
             btn.disabled=false;
+            fetchAvailability(); /* se lotou no caminho, risca e limpa a escolha */
           });
         }
         done(false);

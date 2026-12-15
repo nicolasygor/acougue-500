@@ -227,6 +227,9 @@ label{font-weight:700;font-size:14px;color:var(--creme2);display:block;margin:14
         <div><label for="lojaDomFecha">Domingo · fecha</label>
         <input id="lojaDomFecha" type="time" step="1800" value="12:30"></div>
       </div>
+      <label for="lojaCapacidade">Encomendas por horário (de 30 em 30 min)</label>
+      <input id="lojaCapacidade" type="number" min="1" max="50" step="1" inputmode="numeric" value="3">
+      <p class="dica">Quando um horário enche, ele aparece riscado em vermelho na página e o cliente escolhe outro. Encomenda cancelada libera a vaga.</p>
       <label for="lojaSinal">Sinal para garantir (%)</label>
       <input id="lojaSinal" type="number" min="0" max="100" step="1" inputmode="numeric">
       <button class="btn" type="submit" style="margin-top:20px">Salvar</button>
@@ -599,6 +602,7 @@ function carregarLoja(){
     $('#lojaSegSabFecha').value=h.segSab.fecha;
     $('#lojaDomAbre').value=h.domingo.abre;
     $('#lojaDomFecha').value=h.domingo.fecha;
+    $('#lojaCapacidade').value=d.store.slotCapacity!=null?d.store.slotCapacity:3;
     $('#lojaSinal').value=d.store.depositPercent;
   }).catch(function(){});
 }
@@ -610,6 +614,7 @@ $('#lojaForm').onsubmit=function(e){
       segSab:{abre:$('#lojaSegSabAbre').value,fecha:$('#lojaSegSabFecha').value},
       domingo:{abre:$('#lojaDomAbre').value,fecha:$('#lojaDomFecha').value}
     },
+    slotCapacity:Number($('#lojaCapacidade').value),
     depositPercent:Number($('#lojaSinal').value)
   }}).then(function(){showMsg($('#lojaMsg'),'Salvo ✓','ok')})
     .catch(function(err){showMsg($('#lojaMsg'),err.message,'erro')});
