@@ -68,6 +68,54 @@ const SEED_PRODUCTS = [
   { id: 'kit-fitness', name: 'Kit fitness',            category: 'kit',   unit: 'un', price: 239.90, active: true },
 ];
 
+// Horário de funcionamento público da loja (confirmar com a loja na reunião;
+// o dono ajusta abertura/fechamento no painel, aba Loja). Retirada de
+// 30 em 30 minutos, começando 30 minutos depois da abertura (ex.: abre
+// 06:00, primeira retirada 06:30) até o fechamento, inclusive.
+const DEFAULT_HOURS = {
+  segSab: { abre: '08:00', fecha: '19:30' },
+  domingo: { abre: '08:00', fecha: '12:30' },
+};
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function timeToMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function minToTime(min) {
+  return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+}
+function sanitizeHours(raw) {
+  const out = JSON.parse(JSON.stringify(DEFAULT_HOURS));
+  if (!raw || typeof raw !== 'object') return out;
+  for (const key of ['segSab', 'domingo']) {
+    const h = raw[key];
+    if (h && TIME_RE.test(h.abre || '') && TIME_RE.test(h.fecha || '') &&
+        timeToMin(h.abre) + 30 <= timeToMin(h.fecha)) {
+      out[key] = { abre: h.abre, fecha: h.fecha };
+    }
+  }
+  return out;
+}
+function pickupSlots(hours) {
+  const slots = [];
+  for (let min = timeToMin(hours.abre) + 30; min <= timeToMin(hours.fecha); min += 30) {
+    slots.push(minToTime(min));
+  }
+  return slots;
+}
+function hoursForDate(hours, dateStr) {
+  const weekday = new Date(dateStr + 'T12:00:00Z').getUTCDay(); // 0 = domingo
+  return weekday === 0 ? hours.domingo : hours.segSab;
+}
+// Agora em São Paulo (o servidor pode estar em outro fuso, ex.: UTC no Railway)
+function spNow() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+}
+
 function defaultData() {
   return {
     owner: null, // { email, passwordHash, termsAcceptedAt, createdAt }
@@ -75,7 +123,8 @@ function defaultData() {
     products: SEED_PRODUCTS.map((p) => ({ ...p })),
     store: {
       whatsapp: '', // número da loja ainda não confirmado — dono preenche no painel
-      pickupTimes: ['08:30', '10:00', '11:30', '13:00', '15:00', '16:30', '18:00'],
+      hours: JSON.parse(JSON.stringify(DEFAULT_HOURS)),
+      pickupTimes: pickupSlots(DEFAULT_HOURS.segSab),
       depositPercent: 50,
     },
     orders: [],
@@ -126,7 +175,15 @@ function loadData() {
       products: Array.isArray(parsed.products) && parsed.products.length
         ? migrateProducts(parsed.products)
         : base.products,
-      store: { ...base.store, ...(parsed.store || {}) },
+      store: (() => {
+        const hours = sanitizeHours(parsed.store && parsed.store.hours);
+        return {
+          ...base.store,
+          ...(parsed.store || {}),
+          hours,
+          pickupTimes: pickupSlots(hours.segSab),
+        };
+      })(),
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
     };
   } catch {
@@ -263,6 +320,12 @@ function requirePanelHeader(req, res) {
 }
 
 // ---------------------------------------------------------------- encomendas
+// Pedido mínimo só nas carnes avulsas (categoria corte): a soma das carnes
+// avulsas com preço precisa chegar a R$ 100. Kits não têm mínimo e também
+// não contam para completar o mínimo das carnes. Carne de "preço do dia"
+// (sem preço) não dá para somar aqui: a encomenda entra e a loja confirma
+// o valor e o mínimo ao responder, igual já faz com o sinal.
+const MIN_LOOSE_MEAT_TOTAL = 100;
 const ORDER_STATUSES = ['nova', 'confirmada', 'pronta', 'retirada', 'cancelada'];
 const STATUS_FLOW = {
   nova: ['confirmada', 'cancelada'],
@@ -281,17 +344,31 @@ function validateOrder(body) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(pickupDate) || Number.isNaN(Date.parse(pickupDate + 'T12:00:00'))) {
     return { error: 'Escolha o dia da retirada.' };
   }
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const pickup = new Date(pickupDate + 'T12:00:00');
-  if (pickup < today || pickup > new Date(today.getTime() + 31 * 86400000)) {
+  const now = spNow();
+  const diffDays = Math.round(
+    (Date.parse(pickupDate + 'T12:00:00Z') - Date.parse(now.date + 'T12:00:00Z')) / 86400000);
+  if (diffDays < 0 || diffDays > 31) {
     return { error: 'Dia de retirada fora do período aceito.' };
   }
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(pickupTime)) return { error: 'Escolha o horário de retirada.' };
+  if (!TIME_RE.test(pickupTime)) return { error: 'Escolha o horário de retirada.' };
+  const hours = hoursForDate(db.store.hours, pickupDate);
+  if (!pickupSlots(hours).includes(pickupTime)) {
+    return {
+      error: `Horário de retirada inválido nesse dia: a loja abre às ${hours.abre} e as retiradas são de 30 em 30 minutos, das ${minToTime(timeToMin(hours.abre) + 30)} às ${hours.fecha}.`,
+    };
+  }
+  // hoje: horário que já passou (com 30 min de antecedência pra separar) não entra
+  if (diffDays === 0 && timeToMin(pickupTime) < now.minutes + 30) {
+    return { error: 'Esse horário já passou. Escolha um horário mais tarde ou outro dia.' };
+  }
   if (customerPhone && customerPhone.replace(/\D/g, '').length < 10) return { error: 'WhatsApp inválido.' };
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
     return { error: 'Encomenda sem itens.' };
   }
   const items = [];
+  let looseMeatTotal = 0; // soma só das carnes avulsas com preço
+  let hasLooseMeat = false;
+  let hasUnpricedLooseMeat = false; // preço do dia: loja confirma valor e mínimo
   for (const raw of body.items) {
     if (!raw || typeof raw !== 'object') return { error: 'Item inválido.' };
     const productId = cleanStr(raw.productId, 40);
@@ -301,15 +378,35 @@ function validateOrder(body) {
     const prep = cleanStr(raw.prep, 40);
     let grams = null, qty = null, lineTotal = null;
     if (raw.grams != null) {
+      // kit é por unidade: mandar kit com peso não vira carne avulsa nem escapa do mínimo
+      if (product && product.unit !== 'kg') return { error: 'Item inválido.' };
       grams = Math.round(Number(raw.grams));
       if (!Number.isFinite(grams) || grams < 100 || grams > 20000) return { error: 'Peso inválido.' };
-      if (product && product.unit === 'kg' && product.price != null) lineTotal = +(product.price * grams / 1000).toFixed(2);
+      if (product && product.price != null) lineTotal = +(product.price * grams / 1000).toFixed(2);
     } else {
+      // carne avulsa é por peso: mandar carne por quantidade não escapa do mínimo
+      if (product && product.unit !== 'un') return { error: 'Item inválido.' };
       qty = Math.round(Number(raw.qty));
       if (!Number.isFinite(qty) || qty < 1 || qty > 99) return { error: 'Quantidade inválida.' };
-      if (product && product.unit === 'un' && product.price != null) lineTotal = +(product.price * qty).toFixed(2);
+      if (product && product.price != null) lineTotal = +(product.price * qty).toFixed(2);
+    }
+    // carne avulsa = produto que não é kit; item avulso por peso sem produto
+    // conhecido também conta como carne (preço a confirmar). Item por
+    // quantidade sem produto é a lista do "monte meu churrasco", que a loja
+    // precifica e confere na confirmação.
+    const isLooseMeat = product ? product.category !== 'kit' : grams != null;
+    if (isLooseMeat) {
+      hasLooseMeat = true;
+      if (lineTotal != null) looseMeatTotal = +(looseMeatTotal + lineTotal).toFixed(2);
+      else hasUnpricedLooseMeat = true;
     }
     items.push({ productId: product ? product.id : null, name, prep, grams, qty, lineTotal });
+  }
+  if (hasLooseMeat && !hasUnpricedLooseMeat && looseMeatTotal < MIN_LOOSE_MEAT_TOTAL) {
+    const faltam = (MIN_LOOSE_MEAT_TOTAL - looseMeatTotal).toFixed(2).replace('.', ',');
+    return {
+      error: `Pedido mínimo de R$ 100,00 nas carnes avulsas. Faltam R$ ${faltam} em carnes. Kits não têm mínimo.`,
+    };
   }
   const priced = items.filter((i) => i.lineTotal != null);
   const total = priced.length ? +priced.reduce((a, i) => a + i.lineTotal, 0).toFixed(2) : null;
@@ -322,6 +419,8 @@ function validateOrder(body) {
       status: 'nova',
       customerName, customerPhone, pickupDate, pickupTime, note,
       items, total, hasUnpriced,
+      looseMeatTotal: hasLooseMeat ? looseMeatTotal : null,
+      looseMeatMinimum: MIN_LOOSE_MEAT_TOTAL,
       depositPercent: db.store.depositPercent,
       deposit,
     },
@@ -487,6 +586,11 @@ async function handleApi(req, res, urlPath) {
     return json(res, 200, { ok: true });
   }
 
+  // horário de funcionamento pra página montar os horários de retirada
+  if (urlPath === '/api/store' && method === 'GET') {
+    return json(res, 200, { hours: db.store.hours, depositPercent: db.store.depositPercent });
+  }
+
   // encomenda pública (página do cliente)
   if (urlPath === '/api/orders' && method === 'POST') {
     const ip = clientIp(req);
@@ -594,19 +698,24 @@ async function handleApi(req, res, urlPath) {
       if (whatsapp && whatsapp.replace(/\D/g, '').length < 10) {
         return json(res, 400, { error: 'WhatsApp da loja inválido.' });
       }
-      if (!Array.isArray(body.pickupTimes) || body.pickupTimes.length < 1 || body.pickupTimes.length > 24 ||
-          !body.pickupTimes.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) {
-        return json(res, 400, { error: 'Horários de retirada inválidos (use HH:MM).' });
+      let hours = db.store.hours;
+      if (body.hours != null) {
+        const h = body.hours;
+        const valid = h && ['segSab', 'domingo'].every((key) =>
+          h[key] && TIME_RE.test(h[key].abre || '') && TIME_RE.test(h[key].fecha || '') &&
+          timeToMin(h[key].abre) + 30 <= timeToMin(h[key].fecha));
+        if (!valid) {
+          return json(res, 400, { error: 'Horário de funcionamento inválido (fechamento pelo menos 30 minutos depois da abertura, HH:MM).' });
+        }
+        hours = sanitizeHours(h);
       }
+      // horários de retirada não são digitados: derivam da abertura/fechamento
+      const pickupTimes = pickupSlots(hours.segSab);
       const depositPercent = Math.round(Number(body.depositPercent));
       if (!Number.isFinite(depositPercent) || depositPercent < 0 || depositPercent > 100) {
         return json(res, 400, { error: 'Percentual do sinal deve ser de 0 a 100.' });
       }
-      db.store = {
-        whatsapp,
-        pickupTimes: [...new Set(body.pickupTimes)].sort(),
-        depositPercent,
-      };
+      db.store = { whatsapp, hours, pickupTimes, depositPercent };
       saveData();
       return json(res, 200, { ok: true, store: db.store });
     }
