@@ -211,13 +211,22 @@ label{font-weight:700;font-size:14px;color:var(--creme2);display:block;margin:14
 
   <section class="tela" id="tela-loja">
     <h2>Loja</h2>
-    <p class="lead">WhatsApp, horários de retirada e sinal.</p>
+    <p class="lead">WhatsApp, funcionamento da loja e sinal.</p>
     <div class="card link-loja"></div>
     <form id="lojaForm" class="card">
       <label for="lojaWhats">WhatsApp da loja</label>
       <input id="lojaWhats" type="tel" inputmode="tel" placeholder="(41) 99999-9999" autocomplete="tel">
-      <label for="lojaHorarios">Horários de retirada (separados por vírgula)</label>
-      <input id="lojaHorarios" type="text" placeholder="08:30, 10:00, 11:30">
+      <label>Funcionamento — primeira retirada 30 minutos depois de abrir, depois de 30 em 30 até fechar</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label for="lojaSegSabAbre">Seg a sáb · abre</label>
+        <input id="lojaSegSabAbre" type="time" step="1800" value="08:00"></div>
+        <div><label for="lojaSegSabFecha">Seg a sáb · fecha</label>
+        <input id="lojaSegSabFecha" type="time" step="1800" value="19:30"></div>
+        <div><label for="lojaDomAbre">Domingo · abre</label>
+        <input id="lojaDomAbre" type="time" step="1800" value="08:00"></div>
+        <div><label for="lojaDomFecha">Domingo · fecha</label>
+        <input id="lojaDomFecha" type="time" step="1800" value="12:30"></div>
+      </div>
       <label for="lojaSinal">Sinal para garantir (%)</label>
       <input id="lojaSinal" type="number" min="0" max="100" step="1" inputmode="numeric">
       <button class="btn" type="submit" style="margin-top:20px">Salvar</button>
@@ -585,16 +594,22 @@ function carregarProdutos(){
 function carregarLoja(){
   return api('/api/panel/store').then(function(d){
     $('#lojaWhats').value=d.store.whatsapp||'';
-    $('#lojaHorarios').value=(d.store.pickupTimes||[]).join(', ');
+    var h=d.store.hours||{segSab:{abre:'08:00',fecha:'19:30'},domingo:{abre:'08:00',fecha:'12:30'}};
+    $('#lojaSegSabAbre').value=h.segSab.abre;
+    $('#lojaSegSabFecha').value=h.segSab.fecha;
+    $('#lojaDomAbre').value=h.domingo.abre;
+    $('#lojaDomFecha').value=h.domingo.fecha;
     $('#lojaSinal').value=d.store.depositPercent;
   }).catch(function(){});
 }
 $('#lojaForm').onsubmit=function(e){
   e.preventDefault();
-  var horarios=$('#lojaHorarios').value.split(',').map(function(s){return s.trim()}).filter(Boolean);
   api('/api/panel/store',{method:'PUT',body:{
     whatsapp:$('#lojaWhats').value,
-    pickupTimes:horarios,
+    hours:{
+      segSab:{abre:$('#lojaSegSabAbre').value,fecha:$('#lojaSegSabFecha').value},
+      domingo:{abre:$('#lojaDomAbre').value,fecha:$('#lojaDomFecha').value}
+    },
     depositPercent:Number($('#lojaSinal').value)
   }}).then(function(){showMsg($('#lojaMsg'),'Salvo ✓','ok')})
     .catch(function(err){showMsg($('#lojaMsg'),err.message,'erro')});

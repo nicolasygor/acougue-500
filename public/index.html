@@ -179,6 +179,7 @@ h2 em{font-style:normal;color:var(--ouro)}
   padding:9px 15px;font-weight:700;font-size:14px;transition:background .2s,border-color .2s,color .2s,transform .15s}
 .chip:active{transform:scale(.96)}
 .chip:disabled{opacity:.32;cursor:default}
+.chip.past{color:#ff6b5e;border-color:rgba(255,107,94,.45);text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
 .chip.on{background:var(--ouro);border-color:var(--ouro);color:#191919}
 .result{background:#131313;border:1px dashed var(--linha);border-radius:18px;padding:18px 20px;margin:20px 0;line-height:1.75;font-size:15.5px}
 .result b{color:var(--ouro2)}
@@ -232,6 +233,15 @@ h2 em{font-style:normal;color:var(--ouro)}
 .sinal-box .row b{color:var(--creme)}
 .sinal-box .row.sinal{color:var(--creme);font-weight:800}
 .sinal-box .row.sinal b{color:var(--ouro2);font-size:19px}
+.sinal-box .row.minimo{border-top:1px dashed var(--linha);margin-top:6px;padding-top:10px;color:var(--ouro2);font-weight:700}
+.sinal-box .row.minimo b{color:var(--ouro2)}
+.sinal-box .row.minimo.ok{color:var(--ok)}
+.sinal-box .row.minimo.ok b{color:var(--ok)}
+.resumo .row.minimo{color:var(--ouro2);font-weight:700}
+.resumo .row.minimo b{color:var(--ouro2)}
+.resumo .row.minimo.ok{color:var(--ok)}
+.resumo .row.minimo.ok b{color:var(--ok)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
 
 /* onde / avaliacao */
 .duo{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:26px}
@@ -508,7 +518,7 @@ body.lock{overflow:hidden}
 <section id="kits" data-tab="kits"><div class="wrap">
   <p class="kicker reveal">Prontos pra retirar</p>
   <h2 class="reveal">Kits <em>da loja</em></h2>
-  <p class="lead reveal">Os kits do Açougue 500, com preço fechado. Escolha o seu, agende a retirada e garanta com sinal de 50%.</p>
+  <p class="lead reveal">Os kits do Açougue 500, com preço fechado e sem pedido mínimo. Escolha o seu, agende a retirada e garanta com sinal de 50%.</p>
   <div class="kits">
     <article class="kit reveal">
       <p class="detail">R$ 11,65 por pessoa</p>
@@ -609,7 +619,7 @@ body.lock{overflow:hidden}
 <section id="cortes" class="on" data-tab="inicio"><div class="wrap">
   <p class="kicker reveal">Balcão do 500</p>
   <h2 class="reveal">Cortes que <em>respeitam a brasa</em></h2>
-  <p class="lead reveal">Toque num corte pra escolher o preparo e o peso — em gramas ou kg, do seu jeito. Preço do dia e disponibilidade a loja confirma na hora do pedido.</p>
+  <p class="lead reveal">Toque num corte pra escolher o preparo e o peso — em gramas ou kg, do seu jeito. Carnes avulsas têm pedido mínimo de R$ 100,00 (kits não têm mínimo). Preço do dia e disponibilidade a loja confirma na hora do pedido.</p>
   <div class="cortes">
     <button type="button" class="corte reveal" data-product="picanha"><img src="/assets/img-892968f0a332.jpg" alt=""><span class="info"><h3>Picanha</h3><span>A estrela da grelha</span></span><span class="plus">+</span></button>
     <button type="button" class="corte reveal" data-product="costela"><img src="/assets/img-d5289589baf2.webp" alt=""><span class="info"><h3>Costela</h3><span>Pra assar sem pressa</span></span><span class="plus">+</span></button>
@@ -641,7 +651,7 @@ body.lock{overflow:hidden}
     <div class="panel reveal">
       <h3>Loja do Iguaçu</h3>
       <p class="big">Avenida Archelau de Almeida Tôrres, 1324<br>Iguaçu · Araucária/PR</p>
-      <p style="margin-top:12px">Abre às <b style="color:var(--creme)">08:00</b>. Faça o pedido por aqui e retire direto no balcão, sem enfrentar a fila do sábado.</p>
+      <p style="margin-top:12px">Segunda a sábado das <b style="color:var(--creme)">08:00 às 19:30</b>, domingo das <b style="color:var(--creme)">08:00 às 12:30</b>. Faça o pedido por aqui e retire direto no balcão, sem enfrentar a fila do sábado.</p>
       <a class="btn btn-ouro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=A%C3%A7ougue+500+Avenida+Archelau+de+Almeida+T%C3%B4rres+1324+Arauc%C3%A1ria">📍 Como chegar</a>
       <a class="btn btn-line" target="_blank" rel="noopener" href="https://www.instagram.com/acougue500" style="margin-left:8px">@acougue500</a>
     </div>
@@ -680,7 +690,7 @@ body.lock{overflow:hidden}
   <div class="cartbox">
     <p class="kicker">Sua lista</p>
     <h2>Encomenda <em>agendada</em></h2>
-    <p class="hint">Confira os cortes, o dia e a hora. Ao enviar, a loja confirma tudo e te passa a chave Pix do sinal de 50% — o resto você paga na retirada.</p>
+    <p class="hint">Confira os cortes, o dia e a hora. Carnes avulsas têm pedido mínimo de R$ 100,00 — kits não têm mínimo. Ao enviar, a loja confirma tudo e te passa a chave Pix do sinal de 50% — o resto você paga na retirada.</p>
     <div id="cartItems"></div>
     <div id="cartFoot"></div>
   </div>
@@ -763,9 +773,29 @@ body.lock{overflow:hidden}
   /* abertura */
   setTimeout(function(){$('#splash').classList.add('gone')},1050);
 
-  /* status abre as 8h */
-  var h=new Date().getHours();
-  $$('.openLabel').forEach(function(el){el.textContent = h>=8 ? 'Aberto · desde as 08:00' : 'Abre hoje às 08:00'});
+  /* horário de funcionamento: seg a sáb 08:00-19:30, domingo 08:00-12:30
+     (o painel pode ajustar; a página busca em /api/store e usa isto de reserva) */
+  var HOURS={segSab:{abre:'08:00',fecha:'19:30'},domingo:{abre:'08:00',fecha:'12:30'}};
+  function tMin(t){var p=t.split(':');return (+p[0])*60+(+p[1])}
+  function hoursFor(d){return d.getDay()===0?HOURS.domingo:HOURS.segSab}
+  function slotsFor(d){
+    var h=hoursFor(d), out=[];
+    for(var m=tMin(h.abre)+30;m<=tMin(h.fecha);m+=30){
+      out.push(('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2));
+    }
+    return out;
+  }
+  function renderOpenLabel(){
+    var now=new Date(), h=hoursFor(now), mins=now.getHours()*60+now.getMinutes(), label;
+    if(mins<tMin(h.abre))label='Abre hoje às '+h.abre;
+    else if(mins<=tMin(h.fecha))label='Aberto · fecha às '+h.fecha;
+    else{
+      var amanha=new Date(now); amanha.setDate(amanha.getDate()+1);
+      label='Fechado · abre amanhã às '+hoursFor(amanha).abre;
+    }
+    $$('.openLabel').forEach(function(el){el.textContent=label});
+  }
+  renderOpenLabel();
 
   /* hero story */
   var slides=$$('.hero-bg img'), bars=$$('.story-bars i'), cur=0;
@@ -794,7 +824,8 @@ body.lock{overflow:hidden}
   var sched={day:1,time:null}; /* padrao: amanha, hora a escolher */
   var custName='';
   var custPhone='';
-  var TIMES=['08:30','10:00','11:30','13:00','15:00','16:30','18:00'];
+  /* retirada de 30 em 30 minutos, começando 30 min depois da abertura
+     (abre 06:00 -> primeira retirada 06:30) até o fechamento do dia */
   function dayDate(off){var d=new Date();d.setDate(d.getDate()+off);return d}
   function dayShort(off){
     var d=dayDate(off), wd=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
@@ -816,7 +847,8 @@ body.lock{overflow:hidden}
     return d.getTime()<Date.now()+30*60000;
   }
   function fillSched(){
-    if(sched.time&&timePast(sched.time))sched.time=null;
+    var slots=slotsFor(dayDate(sched.day));
+    if(sched.time&&(slots.indexOf(sched.time)<0||timePast(sched.time)))sched.time=null;
     [['#dayChips','#timeChips'],['#drawerDay','#drawerTime']].forEach(function(pair){
       var dc=$(pair[0]), tc=$(pair[1]);
       if(dc){
@@ -830,26 +862,58 @@ body.lock{overflow:hidden}
       }
       if(tc){
         tc.innerHTML='';
-        TIMES.forEach(function(t){
+        slots.forEach(function(t){
+          var past=timePast(t);
           var c=document.createElement('button');c.type='button';
-          c.className='chip'+(sched.time===t?' on':'');c.textContent=t;
-          c.disabled=timePast(t);
+          c.className='chip'+(sched.time===t?' on':'')+(past?' past':'');c.textContent=t;
+          c.disabled=past;
+          if(past)c.setAttribute('aria-label',t+' — horário já passou');
           c.onclick=function(){sched.time=t;fillSched();renderResumo()};
           tc.appendChild(c);
         });
       }
     });
   }
+  /* horário ajustado no painel vale na página; sem rede, fica o padrão acima */
+  fetch('/api/store').then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(d&&d.hours&&d.hours.segSab&&d.hours.domingo){
+      HOURS=d.hours; renderOpenLabel(); fillSched(); renderResumo();
+    }
+  }).catch(function(){});
+  /* com a página aberta, horário que passa risca sozinho */
+  setInterval(function(){renderOpenLabel();fillSched();renderResumo()},60000);
   function itemTotal(i){
     if(i.grams!=null)return i.priceKg!=null?i.priceKg*i.grams/1000:null;
     return i.price!=null?i.price*i.qty:null;
   }
+  /* pedido mínimo só nas carnes avulsas; kits sem mínimo e não completam o mínimo */
+  var MIN_CARNES=100;
+  function isCarneAvulsa(i){return i.grams!=null||!!i.looseMeat}
   function cartTotals(){
+    var carnes=0,hasCarnes=false,carnesSemPreco=false;
+    cart.forEach(function(i){
+      if(!isCarneAvulsa(i))return;
+      hasCarnes=true;
+      var t=itemTotal(i);
+      if(t!=null)carnes+=t; else carnesSemPreco=true;
+    });
+    carnes=Math.round(carnes*100)/100;
     return {
       count:cart.reduce(function(a,i){return a+(i.grams!=null?1:i.qty)},0),
       total:cart.reduce(function(a,i){var t=itemTotal(i);return a+(t!=null?t:0)},0),
-      unpriced:cart.some(function(i){return itemTotal(i)==null})
+      unpriced:cart.some(function(i){return itemTotal(i)==null}),
+      carnes:carnes,
+      hasCarnes:hasCarnes,
+      carnesSemPreco:carnesSemPreco,
+      faltamCarnes:hasCarnes&&!carnesSemPreco?Math.max(0,Math.round((MIN_CARNES-carnes)*100)/100):0,
+      minimoPendente:hasCarnes&&carnesSemPreco&&carnes<MIN_CARNES
     };
+  }
+  function minimoRow(t){
+    if(!t.hasCarnes)return '';
+    if(t.faltamCarnes>0)return '<div class="row minimo"><span>Carnes avulsas · mínimo '+fmt(MIN_CARNES)+'</span><b>'+fmt(t.carnes)+' · faltam '+fmt(t.faltamCarnes)+'</b></div>';
+    if(t.minimoPendente)return '<div class="row minimo"><span>Carnes avulsas · mínimo '+fmt(MIN_CARNES)+'</span><b>loja confirma no preço do dia</b></div>';
+    return '<div class="row minimo ok"><span>Carnes avulsas · mínimo '+fmt(MIN_CARNES)+'</span><b>'+fmt(t.carnes)+' ✓</b></div>';
   }
   function renderResumo(){
     var box=$('#resumoBody'); if(!box)return;
@@ -858,9 +922,12 @@ body.lock{overflow:hidden}
       '<div class="row"><span>Itens na lista</span><b>'+(t.count?t.count+(t.count===1?' item':' itens'):'nenhum ainda')+'</b></div>'+
       '<div class="row"><span>Retirada</span><b>'+dayShort(sched.day)+(sched.time?' · '+sched.time:' · escolha a hora')+'</b></div>'+
       '<div class="row"><span>Subtotal</span><b>'+(t.total>0?fmt(t.total):'—')+'</b></div>'+
+      minimoRow(t)+
       '<div class="row sinal"><span>Sinal de 50%</span><b>'+(t.total>0?fmt(t.total/2):'—')+'</b></div>'+
       '<div class="row"><span>Restante na retirada</span><b>'+(t.total>0?fmt(t.total/2):'—')+'</b></div>'+
-      '<p class="note">'+(t.count
+      '<p class="note">'+(t.faltamCarnes>0
+        ? 'Faltam '+fmt(t.faltamCarnes)+' em carnes avulsas pra fechar o mínimo de '+fmt(MIN_CARNES)+'. Kits não têm mínimo.'
+        : t.count
         ? 'A loja confirma a encomenda e te passa a chave Pix do sinal.'+(t.unpriced?' Itens com preço do dia entram no sinal após a confirmação.':'')
         : 'Adicione os cortes aqui na página que o valor do sinal aparece na hora.')+'</p>';
   }
@@ -1113,8 +1180,11 @@ body.lock{overflow:hidden}
             '<div class="row"><span>Restante na retirada</span><b>'+fmt(t.total/2)+'</b></div>'
           : '<div class="row sinal"><span>Sinal de 50%</span><b>a confirmar</b></div>'+
             '<div class="row"><span>Preço do dia</span><b>loja confirma</b></div>')+
+        minimoRow(t)+
       '</div>'+
-      '<button class="btn btn-ouro" id="copyOrder">Confirmar encomenda com a loja</button>'+
+      (t.faltamCarnes>0
+        ? '<button class="btn btn-ouro" id="copyOrder" disabled>Faltam '+fmt(t.faltamCarnes)+' em carnes avulsas</button>'
+        : '<button class="btn btn-ouro" id="copyOrder">Confirmar encomenda com a loja</button>')+
       '<button class="btn btn-line" id="clearOrder">Limpar lista</button>';
     fillSched(); renderResumo();
     $$('[data-inc]',box).forEach(function(b){b.onclick=function(){
@@ -1132,6 +1202,11 @@ body.lock{overflow:hidden}
     $('#custPhone').oninput=function(){custPhone=this.value};
     $('#clearOrder').onclick=function(){cart=[];renderCart();toast('Lista limpa')};
     $('#copyOrder').onclick=function(){
+      var tt=cartTotals();
+      if(tt.faltamCarnes>0){
+        toast('Pedido mínimo de '+fmt(MIN_CARNES)+' nas carnes avulsas — faltam '+fmt(tt.faltamCarnes)+'. Kits não têm mínimo.');
+        return;
+      }
       if(!sched.time){
         toast('Escolha o horário de retirada 😉');
         var tc=$('#drawerTime'); tc.classList.remove('shake'); void tc.offsetWidth; tc.classList.add('shake');
@@ -1158,28 +1233,44 @@ body.lock{overflow:hidden}
       }
       lines.push('','Pode confirmar a encomenda e me passar a chave Pix do sinal? Obrigado!');
       var text=lines.join('\n');
-      /* envia pro painel da loja; copiar a lista continua como reserva */
-      (function(){
+      var btn=this;
+      btn.disabled=true;
+      function done(enviada){
+        toast(enviada?'Encomenda enviada pra loja ✓ Lista copiada, abrindo o Instagram…':'Encomenda copiada! Abrindo o Instagram da loja…');
+        setTimeout(function(){window.open('https://www.instagram.com/acougue500','_blank');btn.disabled=false},700);
+      }
+      function copyList(){
+        if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).catch(function(){fallback()});
+        fallback(); return Promise.resolve();
+      }
+      function fallback(){
+        var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy')}catch(e){}
+        ta.remove();
+      }
+      /* copia primeiro (gesto do toque) e envia pro painel; se o servidor
+         recusar (ex.: mínimo das carnes), mostra o erro e não abre o Instagram.
+         Sem rede, a cópia continua como reserva. */
+      copyList().then(function(){
         var d=dayDate(sched.day);
         var iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-        fetch('/api/orders',{method:'POST',keepalive:true,
+        return fetch('/api/orders',{method:'POST',keepalive:true,
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify({
             customerName:custName.trim(),customerPhone:custPhone.trim(),
             pickupDate:iso,pickupTime:sched.time,
             items:cart.map(function(i){return{productId:i.productId,name:i.name,prep:i.prep,grams:i.grams,qty:i.qty}})
-          })})
-          .then(function(r){if(r.ok)toast('Encomenda enviada pra loja ✓ (lista também copiada)')})
-          .catch(function(){});
-      })();
-      function done(){toast('Encomenda copiada! Abrindo o Instagram da loja…');setTimeout(function(){window.open('https://www.instagram.com/acougue500','_blank')},700)}
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}
-      else fallback();
-      function fallback(){
-        var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
-        try{document.execCommand('copy')}catch(e){}
-        ta.remove();done();
-      }
+          })});
+      }).then(function(r){
+        if(r.ok){done(true);return}
+        if(r.status===400){
+          return r.json().catch(function(){return{}}).then(function(data){
+            toast(data.error||'Confira a encomenda e tente de novo.');
+            btn.disabled=false;
+          });
+        }
+        done(false);
+      }).catch(function(){done(false)});
     };
   }
   renderCart();
@@ -1356,11 +1447,11 @@ body.lock{overflow:hidden}
   /* monte meu churrasco */
   var people=8;
   var options=[
-    {id:'picanha',label:'Picanha',per:0.16,unit:'kg',name:'Picanha'},
-    {id:'costela',label:'Costela',per:0.14,unit:'kg',name:'Costela bovina'},
-    {id:'linguica',label:'Linguiça',per:0.10,unit:'kg',name:'Linguiça toscana'},
-    {id:'frango',label:'Frango',per:0.12,unit:'kg',name:'Frango p/ churrasco'},
-    {id:'coracao',label:'Coração',per:0.06,unit:'kg',name:'Coração de frango'},
+    {id:'picanha',label:'Picanha',per:0.16,unit:'kg',name:'Picanha',isMeat:true},
+    {id:'costela',label:'Costela',per:0.14,unit:'kg',name:'Costela bovina',isMeat:true},
+    {id:'linguica',label:'Linguiça',per:0.10,unit:'kg',name:'Linguiça toscana',isMeat:true},
+    {id:'frango',label:'Frango',per:0.12,unit:'kg',name:'Frango p/ churrasco',isMeat:true},
+    {id:'coracao',label:'Coração',per:0.06,unit:'kg',name:'Coração de frango',isMeat:true},
     {id:'pao',label:'Pão de alho',per:0.5,unit:'un',name:'Pão de alho'},
     {id:'carvao',label:'Carvão',per:0.25,unit:'kg',name:'Carvão'},
     {id:'farofa',label:'Farofa + vinagrete',per:0,unit:'kit',name:'Farofa e vinagrete'}
@@ -1397,7 +1488,7 @@ body.lock{overflow:hidden}
     sel.forEach(function(o){
       var name=o.name+' — '+qtyText(o)+' (churrasco p/ '+people+')';
       var found=null; cart.forEach(function(i){if(i.name===name)found=i});
-      if(!found)cart.push({productId:null,name:name,prep:null,grams:null,price:null,qty:1});
+      if(!found)cart.push({productId:null,name:name,prep:null,grams:null,price:null,qty:1,looseMeat:!!o.isMeat});
     });
     renderCart(); goTab('agendar'); toast('Churrasco na lista! Agora escolha dia e hora 🔥');
   };
