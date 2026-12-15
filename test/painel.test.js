@@ -92,7 +92,7 @@ test('fluxo completo do dono + encomenda + persistência após restart', async (
     assert.match(homeHtml, /08:00 às 19:30/);
     assert.match(homeHtml, /domingo das/);
     assert.match(homeHtml, /08:00 às 12:30/);
-    assert.match(homeHtml, /\.chip\.past\{[^}]*line-through/);
+    assert.match(homeHtml, /\.chip\.past[^{]*\{[^}]*line-through/);
     assert.match(homeHtml, /horário já passou/);
     const painel = await fetch(base + '/painel');
     assert.strictEqual(painel.status, 200);
@@ -293,6 +293,7 @@ test('fluxo completo do dono + encomenda + persistência após restart', async (
       assert.strictEqual(produtos.data.products.find((p) => p.id === 'picanha').price, 89.90);
       const loja = await req(srv.base, 'GET', '/api/panel/store', { cookie: login.cookie });
       assert.strictEqual(loja.data.store.whatsapp, '41988887777'); // normalizado p/ dígitos
+      assert.strictEqual(loja.data.store.slotCapacity, 3); // salvar a loja não apagou a capacidade
       const pedidos = await req(srv.base, 'GET', '/api/panel/orders', { cookie: login.cookie });
       assert.strictEqual(pedidos.data.orders.length, 1);
       assert.strictEqual(pedidos.data.orders[0].status, 'confirmada');
@@ -341,6 +342,9 @@ test('banco antigo recebe os kits reais sem desfazer edição do dono', async ()
     assert.strictEqual(porId.kit5, undefined);
     assert.strictEqual(porId.kit10, undefined);
     assert.strictEqual(porId.kit20, undefined);
+    // banco antigo sem slotCapacity: migração cai no padrão 3 por horário
+    const lojaLegada = await req(s.base, 'GET', '/api/panel/store', { cookie: cadastro.cookie });
+    assert.strictEqual(lojaLegada.data.store.slotCapacity, 3);
 
     const amanha = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
     const pedido = await req(s.base, 'POST', '/api/orders', { body: {
@@ -483,6 +487,136 @@ test('retirada de 30 em 30 minutos no horário de funcionamento', async () => {
       assert.strictEqual(passado.status, 400);
       assert.match(passado.data.error, /já passou/);
     }
+  } finally {
+    await stopServer(s);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('demanda por horário: lota na capacidade, risca e libera ao cancelar', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acougue500-demanda-'));
+  const s = await startServer({
+    DATA_DIR: dir,
+    OWNER_EMAIL: OWNER,
+    SESSION_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres',
+  });
+  const spHoje = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  const dataEm = (dias) => new Date(Date.parse(spHoje + 'T12:00:00Z') + dias * 86400000)
+    .toISOString().slice(0, 10);
+  const amanha = dataEm(1);
+  const depois = dataEm(2);
+  const pedir = (pickupDate, pickupTime, nome) => req(s.base, 'POST', '/api/orders', { body: {
+    customerName: nome || 'Cliente Teste', customerPhone: '(41) 99999-0000',
+    pickupDate, pickupTime,
+    items: [{ productId: 'kit-burguer', name: 'Kit burguer', qty: 1 }],
+  }});
+  try {
+    const cadastro = await req(s.base, 'POST', '/api/auth/register',
+      { body: { email: OWNER, password: SENHA, termsAccepted: true } });
+    assert.strictEqual(cadastro.status, 201);
+    const dono = cadastro.cookie;
+
+    // página e painel trazem o risco de lotado e o campo de capacidade
+    const homeHtml = await (await fetch(s.base + '/')).text();
+    assert.match(homeHtml, /\.chip\.full\{[^}]*line-through/);
+    assert.match(homeHtml, /lotado/);
+    assert.match(homeHtml, /\/api\/availability\?date=/);
+    const painelHtml = await (await fetch(s.base + '/painel')).text();
+    assert.match(painelHtml, /Encomendas por horário \(de 30 em 30 min\)/);
+    assert.match(painelHtml, /id="lojaCapacidade"/);
+    assert.match(painelHtml, /riscado em vermelho na página/);
+
+    // disponibilidade: dia válido começa vazio, padrão 3; data inválida recusa
+    const vazia = await req(s.base, 'GET', '/api/availability?date=' + amanha);
+    assert.strictEqual(vazia.status, 200);
+    assert.deepStrictEqual(vazia.data, { date: amanha, capacity: 3, fullTimes: [] });
+    assert.strictEqual((await req(s.base, 'GET', '/api/availability')).status, 400);
+    assert.strictEqual((await req(s.base, 'GET', '/api/availability?date=amanha')).status, 400);
+    assert.strictEqual((await req(s.base, 'GET', '/api/availability?date=2026-02-30')).status, 400);
+
+    // padrão 3: três entram no mesmo horário, a quarta lota
+    const ids = [];
+    for (const nome of ['Cliente Um', 'Cliente Dois', 'Cliente Três']) {
+      const r = await pedir(amanha, '08:30', nome);
+      assert.strictEqual(r.status, 201, nome);
+      ids.push(r.data.id);
+    }
+    const quarta = await pedir(amanha, '08:30', 'Cliente Quatro');
+    assert.strictEqual(quarta.status, 400);
+    assert.match(quarta.data.error, /horário das 08:30 lotou/);
+    assert.match(quarta.data.error, /Escolha outro horário/);
+
+    // outro horário e outro dia não bloqueiam
+    assert.strictEqual((await pedir(amanha, '09:00')).status, 201);
+    assert.strictEqual((await pedir(depois, '08:30')).status, 201);
+
+    // disponibilidade lista só o lotado, sem dado de cliente/encomenda
+    const disp = await req(s.base, 'GET', '/api/availability?date=' + amanha);
+    assert.strictEqual(disp.status, 200);
+    assert.deepStrictEqual(disp.data, { date: amanha, capacity: 3, fullTimes: ['08:30'] });
+    assert.doesNotMatch(JSON.stringify(disp.data), /Cliente|99999|kit-burguer/);
+    const dispDepois = await req(s.base, 'GET', '/api/availability?date=' + depois);
+    assert.deepStrictEqual(dispDepois.data.fullTimes, []);
+
+    // cancelada libera a vaga
+    const cancela = await req(s.base, 'PATCH', '/api/panel/orders/' + ids[0],
+      { body: { status: 'cancelada' }, cookie: dono, panel: true });
+    assert.strictEqual(cancela.status, 200);
+    const reposicao = await pedir(amanha, '08:30', 'Cliente Reposição');
+    assert.strictEqual(reposicao.status, 201);
+    assert.deepStrictEqual(
+      (await req(s.base, 'GET', '/api/availability?date=' + amanha)).data.fullTimes, ['08:30']);
+
+    // retirada continua ocupando a demanda daquele horário
+    for (const status of ['confirmada', 'pronta', 'retirada']) {
+      const r = await req(s.base, 'PATCH', '/api/panel/orders/' + ids[1],
+        { body: { status }, cookie: dono, panel: true });
+      assert.strictEqual(r.status, 200, status);
+    }
+    assert.strictEqual((await pedir(amanha, '08:30')).status, 400);
+
+    // salvar capacidade pelo painel (aba Loja) muda o limite na hora
+    const salvarLoja = (extra) => req(s.base, 'PUT', '/api/panel/store', {
+      body: {
+        whatsapp: '(41) 98888-7777', depositPercent: 50,
+        hours: { segSab: { abre: '08:00', fecha: '19:30' },
+                 domingo: { abre: '08:00', fecha: '12:30' } },
+        ...extra,
+      },
+      cookie: dono, panel: true,
+    });
+    const salva5 = await salvarLoja({ slotCapacity: 5 });
+    assert.strictEqual(salva5.status, 200);
+    assert.strictEqual(salva5.data.store.slotCapacity, 5);
+    assert.strictEqual(salva5.data.store.whatsapp, '41988887777');
+    const disp5 = await req(s.base, 'GET', '/api/availability?date=' + amanha);
+    assert.deepStrictEqual(disp5.data, { date: amanha, capacity: 5, fullTimes: [] });
+    assert.strictEqual((await pedir(amanha, '08:30')).status, 201);
+    assert.strictEqual((await pedir(amanha, '08:30')).status, 201);
+    assert.strictEqual((await pedir(amanha, '08:30')).status, 400); // lotou em 5
+
+    // capacidade inválida é recusada e não mexe no valor salvo
+    for (const invalida of [0, 51, 2.5, '5', null]) {
+      const r = await salvarLoja({ slotCapacity: invalida });
+      assert.strictEqual(r.status, 400, String(invalida));
+      assert.match(r.data.error, /Encomendas por horário/);
+    }
+    const lojaDepois = await req(s.base, 'GET', '/api/panel/store', { cookie: dono });
+    assert.strictEqual(lojaDepois.data.store.slotCapacity, 5);
+
+    // salvar a loja sem a capacidade (ou só ela) não apaga as outras configs
+    const semCapacidade = await salvarLoja({});
+    assert.strictEqual(semCapacidade.status, 200);
+    assert.strictEqual(semCapacidade.data.store.slotCapacity, 5);
+    const soCapacidade = await req(s.base, 'PUT', '/api/panel/store',
+      { body: { slotCapacity: 4 }, cookie: dono, panel: true });
+    assert.strictEqual(soCapacidade.status, 200);
+    assert.strictEqual(soCapacidade.data.store.slotCapacity, 4);
+    assert.strictEqual(soCapacidade.data.store.whatsapp, '41988887777');
+    assert.strictEqual(soCapacidade.data.store.depositPercent, 50);
+    assert.deepStrictEqual(soCapacidade.data.store.hours.segSab, { abre: '08:00', fecha: '19:30' });
   } finally {
     await stopServer(s);
     fs.rmSync(dir, { recursive: true, force: true });
