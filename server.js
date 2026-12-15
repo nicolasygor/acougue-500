@@ -104,6 +104,26 @@ function hoursForDate(hours, dateStr) {
   const weekday = new Date(dateStr + 'T12:00:00Z').getUTCDay(); // 0 = domingo
   return weekday === 0 ? hours.domingo : hours.segSab;
 }
+// Demanda por horário: cada faixa de 30 min aceita até `slotCapacity`
+// encomendas não canceladas (padrão 3, configurável no painel, aba Loja).
+// Horário lotado aparece riscado em vermelho na página e o servidor recusa
+// encomenda nova nele — o cliente escolhe outro horário (ex.: 08:30 lotou,
+// pega 09:00). Cancelada libera a vaga; retirada continua ocupando.
+const DEFAULT_SLOT_CAPACITY = 3;
+const MIN_SLOT_CAPACITY = 1;
+const MAX_SLOT_CAPACITY = 50;
+function isValidSlotCapacity(v) {
+  return Number.isInteger(v) && v >= MIN_SLOT_CAPACITY && v <= MAX_SLOT_CAPACITY;
+}
+function sanitizeSlotCapacity(v) {
+  return isValidSlotCapacity(v) ? v : DEFAULT_SLOT_CAPACITY;
+}
+function isValidDateStr(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
 // Agora em São Paulo (o servidor pode estar em outro fuso, ex.: UTC no Railway)
 function spNow() {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -126,6 +146,7 @@ function defaultData() {
       hours: JSON.parse(JSON.stringify(DEFAULT_HOURS)),
       pickupTimes: pickupSlots(DEFAULT_HOURS.segSab),
       depositPercent: 50,
+      slotCapacity: DEFAULT_SLOT_CAPACITY,
     },
     orders: [],
   };
@@ -182,6 +203,8 @@ function loadData() {
           ...(parsed.store || {}),
           hours,
           pickupTimes: pickupSlots(hours.segSab),
+          // banco antigo sem o campo (ou com valor inválido) cai no padrão 3
+          slotCapacity: sanitizeSlotCapacity(parsed.store && parsed.store.slotCapacity),
         };
       })(),
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
@@ -335,13 +358,25 @@ const STATUS_FLOW = {
   cancelada: [],
 };
 
+// Quantas encomendas ocupam um horário: todas menos as canceladas
+// (retirada ocupou a demanda daquele horário, continua contando).
+function ordersInSlot(pickupDate, pickupTime) {
+  return db.orders.filter((o) =>
+    o.pickupDate === pickupDate && o.pickupTime === pickupTime && o.status !== 'cancelada').length;
+}
+function fullTimesForDate(pickupDate) {
+  const capacity = sanitizeSlotCapacity(db.store.slotCapacity);
+  const slots = pickupSlots(hoursForDate(db.store.hours, pickupDate));
+  return slots.filter((t) => ordersInSlot(pickupDate, t) >= capacity);
+}
+
 function validateOrder(body) {
   const customerName = cleanStr(body.customerName, 80);
   const customerPhone = cleanStr(body.customerPhone, 20).replace(/[^\d+]/g, '');
   const pickupDate = cleanStr(body.pickupDate, 10);
   const pickupTime = cleanStr(body.pickupTime, 5);
   const note = cleanStr(body.note, 300);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(pickupDate) || Number.isNaN(Date.parse(pickupDate + 'T12:00:00'))) {
+  if (!isValidDateStr(pickupDate)) {
     return { error: 'Escolha o dia da retirada.' };
   }
   const now = spNow();
@@ -360,6 +395,10 @@ function validateOrder(body) {
   // hoje: horário que já passou (com 30 min de antecedência pra separar) não entra
   if (diffDays === 0 && timeToMin(pickupTime) < now.minutes + 30) {
     return { error: 'Esse horário já passou. Escolha um horário mais tarde ou outro dia.' };
+  }
+  // demanda do horário: lotou a capacidade, recusa e o cliente escolhe outro
+  if (ordersInSlot(pickupDate, pickupTime) >= sanitizeSlotCapacity(db.store.slotCapacity)) {
+    return { error: `O horário das ${pickupTime} lotou. Escolha outro horário de retirada.` };
   }
   if (customerPhone && customerPhone.replace(/\D/g, '').length < 10) return { error: 'WhatsApp inválido.' };
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
@@ -506,7 +545,7 @@ function computeMetrics(orders, now = new Date()) {
 }
 
 // ---------------------------------------------------------------- rotas API
-async function handleApi(req, res, urlPath) {
+async function handleApi(req, res, urlPath, searchParams) {
   const method = req.method;
 
   if (urlPath === '/api/auth/status' && method === 'GET') {
@@ -588,7 +627,25 @@ async function handleApi(req, res, urlPath) {
 
   // horário de funcionamento pra página montar os horários de retirada
   if (urlPath === '/api/store' && method === 'GET') {
-    return json(res, 200, { hours: db.store.hours, depositPercent: db.store.depositPercent });
+    return json(res, 200, {
+      hours: db.store.hours,
+      depositPercent: db.store.depositPercent,
+      slotCapacity: sanitizeSlotCapacity(db.store.slotCapacity),
+    });
+  }
+
+  // horários lotados de um dia, pra página riscar em vermelho.
+  // Só devolve os horários cheios e a capacidade — nada de cliente/encomenda.
+  if (urlPath === '/api/availability' && method === 'GET') {
+    const date = searchParams ? searchParams.get('date') : null;
+    if (!isValidDateStr(date)) {
+      return json(res, 400, { error: 'Informe o dia no formato AAAA-MM-DD.' });
+    }
+    return json(res, 200, {
+      date,
+      capacity: sanitizeSlotCapacity(db.store.slotCapacity),
+      fullTimes: fullTimesForDate(date),
+    });
   }
 
   // encomenda pública (página do cliente)
@@ -694,7 +751,10 @@ async function handleApi(req, res, urlPath) {
       if (!requirePanelHeader(req, res)) return;
       const body = await readBody(req).catch(() => null);
       if (!body) return json(res, 400, { error: 'Requisição inválida.' });
-      const whatsapp = cleanStr(body.whatsapp, 20).replace(/[^\d+]/g, '');
+      // campo ausente mantém o valor salvo; salvar a loja não apaga outras configs
+      const whatsapp = 'whatsapp' in body
+        ? cleanStr(body.whatsapp, 20).replace(/[^\d+]/g, '')
+        : (db.store.whatsapp || '');
       if (whatsapp && whatsapp.replace(/\D/g, '').length < 10) {
         return json(res, 400, { error: 'WhatsApp da loja inválido.' });
       }
@@ -711,11 +771,23 @@ async function handleApi(req, res, urlPath) {
       }
       // horários de retirada não são digitados: derivam da abertura/fechamento
       const pickupTimes = pickupSlots(hours.segSab);
-      const depositPercent = Math.round(Number(body.depositPercent));
-      if (!Number.isFinite(depositPercent) || depositPercent < 0 || depositPercent > 100) {
-        return json(res, 400, { error: 'Percentual do sinal deve ser de 0 a 100.' });
+      let depositPercent = db.store.depositPercent;
+      if ('depositPercent' in body) {
+        depositPercent = Math.round(Number(body.depositPercent));
+        if (!Number.isFinite(depositPercent) || depositPercent < 0 || depositPercent > 100) {
+          return json(res, 400, { error: 'Percentual do sinal deve ser de 0 a 100.' });
+        }
       }
-      db.store = { whatsapp, hours, pickupTimes, depositPercent };
+      let slotCapacity = sanitizeSlotCapacity(db.store.slotCapacity);
+      if ('slotCapacity' in body) {
+        if (!isValidSlotCapacity(body.slotCapacity)) {
+          return json(res, 400, {
+            error: `Encomendas por horário deve ser um número inteiro de ${MIN_SLOT_CAPACITY} a ${MAX_SLOT_CAPACITY}.`,
+          });
+        }
+        slotCapacity = body.slotCapacity;
+      }
+      db.store = { ...db.store, whatsapp, hours, pickupTimes, depositPercent, slotCapacity };
       saveData();
       return json(res, 200, { ok: true, store: db.store });
     }
@@ -759,9 +831,11 @@ const server = http.createServer(async (req, res) => {
     "form-action 'self'",
   ].join('; '));
 
-  let urlPath;
+  let urlPath, searchParams;
   try {
-    urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    urlPath = decodeURIComponent(parsedUrl.pathname);
+    searchParams = parsedUrl.searchParams;
   } catch {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Requisição inválida');
@@ -770,7 +844,7 @@ const server = http.createServer(async (req, res) => {
   if (urlPath === '/health') return json(res, 200, { ok: true });
 
   if (urlPath.startsWith('/api/')) {
-    try { return await handleApi(req, res, urlPath); }
+    try { return await handleApi(req, res, urlPath, searchParams); }
     catch (err) {
       console.error('Erro na API:', err.message);
       if (!res.headersSent) return json(res, 500, { error: 'Erro interno. Tente de novo.' });
