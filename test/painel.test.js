@@ -104,7 +104,14 @@ test('fluxo completo do dono + encomenda + persistência após restart', async (
     assert.match(html, /Expandir produtos/);
     assert.match(html, /prod-cab/);
     assert.match(html, /aria-expanded/);
-    assert.match(html, /primeira retirada 30 minutos depois de abrir/);
+    assert.match(html, /primeiro horário 30 minutos depois de abrir/);
+    assert.match(html, /Taxa de entrega \(R\$\)/);
+    assert.match(html, /id="lojaTaxaEntrega"/);
+    assert.match(homeHtml, /Como você quer receber\?/);
+    assert.match(homeHtml, /🛵 Entrega/);
+    assert.match(homeHtml, /🥩 Retirada/);
+    assert.match(homeHtml, /Taxa de entrega/);
+    assert.match(homeHtml, /Endereço: /);
     assert.match(html, /id="lojaSegSabAbre"/);
     assert.match(html, /id="lojaSegSabFecha"/);
     assert.doesNotMatch(html, /separados por vírgula/);
@@ -617,6 +624,137 @@ test('demanda por horário: lota na capacidade, risca e libera ao cancelar', asy
     assert.strictEqual(soCapacidade.data.store.whatsapp, '41988887777');
     assert.strictEqual(soCapacidade.data.store.depositPercent, 50);
     assert.deepStrictEqual(soCapacidade.data.store.hours.segSab, { abre: '08:00', fecha: '19:30' });
+  } finally {
+    await stopServer(s);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('entrega + retirada: endereço, taxa do servidor e limite por horário', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acougue500-entrega-'));
+  const s = await startServer({
+    DATA_DIR: dir,
+    OWNER_EMAIL: OWNER,
+    SESSION_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres',
+  });
+  const spHoje = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  const amanha = new Date(Date.parse(spHoje + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+  const endereco = {
+    street: 'Rua das Flores', number: '123', neighborhood: 'Iguaçu',
+    complement: 'Casa 2', reference: 'Perto da praça',
+  };
+  const pedir = (extra) => req(s.base, 'POST', '/api/orders', { body: {
+    customerName: 'Cliente Teste', customerPhone: '(41) 99999-0000',
+    pickupDate: amanha, pickupTime: '10:00',
+    items: [{ productId: 'kit-burguer', name: 'Kit burguer', qty: 1 }],
+    ...extra,
+  }});
+  try {
+    const cadastro = await req(s.base, 'POST', '/api/auth/register',
+      { body: { email: OWNER, password: SENHA, termsAccepted: true } });
+    assert.strictEqual(cadastro.status, 201);
+    const dono = cadastro.cookie;
+
+    // taxa inicial de demonstração exposta pra página e pro painel
+    const lojaPublica = await req(s.base, 'GET', '/api/store');
+    assert.strictEqual(lojaPublica.data.deliveryFee, 8);
+    const lojaPainel = await req(s.base, 'GET', '/api/panel/store', { cookie: dono });
+    assert.strictEqual(lojaPainel.data.store.deliveryFee, 8);
+
+    // entrega sem endereço (ou incompleto) é recusada
+    const semEndereco = await pedir({ fulfillmentType: 'entrega' });
+    assert.strictEqual(semEndereco.status, 400);
+    assert.match(semEndereco.data.error, /Endereço de entrega incompleto/);
+    const semBairro = await pedir({ fulfillmentType: 'entrega',
+      address: { street: 'Rua A', number: '1' } });
+    assert.strictEqual(semBairro.status, 400);
+    // entrega sem nome/WhatsApp também recusa
+    const semNome = await req(s.base, 'POST', '/api/orders', { body: {
+      customerPhone: '(41) 99999-0000', fulfillmentType: 'entrega', address: endereco,
+      pickupDate: amanha, pickupTime: '10:00',
+      items: [{ productId: 'kit-burguer', name: 'Kit burguer', qty: 1 }],
+    }});
+    assert.strictEqual(semNome.status, 400);
+    assert.match(semNome.data.error, /nome/);
+    // tipo inválido recusa
+    assert.strictEqual((await pedir({ fulfillmentType: 'motoboy' })).status, 400);
+
+    // entrega completa: taxa vem do servidor (cliente tentar mandar taxa é ignorado),
+    // total = kit 69,90 + taxa 8,00; sinal 50% sobre o total com taxa
+    const entrega = await pedir({ fulfillmentType: 'entrega', address: endereco, deliveryFee: 0 });
+    assert.strictEqual(entrega.status, 201);
+    const lista1 = await req(s.base, 'GET', '/api/panel/orders', { cookie: dono });
+    const salvo = lista1.data.orders.find((o) => o.id === entrega.data.id);
+    assert.strictEqual(salvo.fulfillmentType, 'entrega');
+    assert.deepStrictEqual(salvo.address, endereco);
+    assert.strictEqual(salvo.subtotal, 69.90);
+    assert.strictEqual(salvo.deliveryFee, 8);
+    assert.strictEqual(salvo.total, 77.90);
+    assert.strictEqual(salvo.deposit, 38.95);
+
+    // retirada continua igual: sem endereço, sem taxa, total só dos itens
+    const retirada = await pedir({ fulfillmentType: 'retirada', pickupTime: '10:30' });
+    assert.strictEqual(retirada.status, 201);
+    // sem o campo (cliente antigo) também vale retirada
+    const legada = await pedir({ pickupTime: '11:00' });
+    assert.strictEqual(legada.status, 201);
+    const lista2 = await req(s.base, 'GET', '/api/panel/orders', { cookie: dono });
+    const ret = lista2.data.orders.find((o) => o.id === retirada.data.id);
+    assert.strictEqual(ret.fulfillmentType, 'retirada');
+    assert.strictEqual(ret.address, null);
+    assert.strictEqual(ret.deliveryFee, 0);
+    assert.strictEqual(ret.total, 69.90);
+    assert.strictEqual(ret.deposit, 34.95);
+    const leg = lista2.data.orders.find((o) => o.id === legada.data.id);
+    assert.strictEqual(leg.fulfillmentType, 'retirada');
+    assert.strictEqual(leg.total, 69.90);
+
+    // mínimo das carnes continua valendo na entrega (taxa não completa mínimo)
+    const carneBarata = await req(s.base, 'POST', '/api/orders', { body: {
+      customerName: 'Cliente Teste', customerPhone: '(41) 99999-0000',
+      fulfillmentType: 'entrega', address: endereco,
+      pickupDate: amanha, pickupTime: '11:30',
+      items: [{ productId: 'peito', name: 'Peito de frango sem osso', prep: 'Em filés', grams: 1000 }],
+    }});
+    assert.strictEqual(carneBarata.status, 400);
+    assert.match(carneBarata.data.error, /Pedido mínimo/);
+
+    // limite por horário vale pra entrega e retirada juntas (capacidade padrão 3)
+    assert.strictEqual((await pedir({ fulfillmentType: 'entrega', address: endereco, pickupTime: '12:00' })).status, 201);
+    assert.strictEqual((await pedir({ fulfillmentType: 'retirada', pickupTime: '12:00' })).status, 201);
+    assert.strictEqual((await pedir({ fulfillmentType: 'entrega', address: endereco, pickupTime: '12:00' })).status, 201);
+    const lotouEntrega = await pedir({ fulfillmentType: 'entrega', address: endereco, pickupTime: '12:00' });
+    assert.strictEqual(lotouEntrega.status, 400);
+    assert.match(lotouEntrega.data.error, /lotou/);
+    assert.match(lotouEntrega.data.error, /horário de entrega/);
+    assert.strictEqual((await pedir({ fulfillmentType: 'retirada', pickupTime: '12:00' })).status, 400);
+
+    // taxa editável no painel muda a próxima entrega; inválida recusa sem mexer
+    const salvaTaxa = await req(s.base, 'PUT', '/api/panel/store',
+      { body: { deliveryFee: 12.5 }, cookie: dono, panel: true });
+    assert.strictEqual(salvaTaxa.status, 200);
+    assert.strictEqual(salvaTaxa.data.store.deliveryFee, 12.5);
+    assert.strictEqual(salvaTaxa.data.store.slotCapacity, 3); // não apagou o resto
+    for (const invalida of [-1, 1001, '8', null]) {
+      const r = await req(s.base, 'PUT', '/api/panel/store',
+        { body: { deliveryFee: invalida }, cookie: dono, panel: true });
+      assert.strictEqual(r.status, 400, String(invalida));
+      assert.match(r.data.error, /Taxa de entrega/);
+    }
+    const entregaNovaTaxa = await pedir({ fulfillmentType: 'entrega', address: endereco, pickupTime: '12:30' });
+    assert.strictEqual(entregaNovaTaxa.status, 201);
+    const lista3 = await req(s.base, 'GET', '/api/panel/orders', { cookie: dono });
+    const nova = lista3.data.orders.find((o) => o.id === entregaNovaTaxa.data.id);
+    assert.strictEqual(nova.deliveryFee, 12.5);
+    assert.strictEqual(nova.total, 82.40);
+    assert.strictEqual(nova.deposit, 41.20);
+    // taxa zero também é válida (entrega grátis)
+    const taxaZero = await req(s.base, 'PUT', '/api/panel/store',
+      { body: { deliveryFee: 0 }, cookie: dono, panel: true });
+    assert.strictEqual(taxaZero.status, 200);
+    assert.strictEqual(taxaZero.data.store.deliveryFee, 0);
   } finally {
     await stopServer(s);
     fs.rmSync(dir, { recursive: true, force: true });
