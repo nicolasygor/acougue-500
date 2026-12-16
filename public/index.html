@@ -224,6 +224,18 @@ h2 em{font-style:normal;color:var(--ouro)}
 .shake{animation:shake .45s ease}
 .sched-mini label{font-weight:800;font-size:15px;display:block;margin:16px 0 2px}
 .sched-mini .chips{margin:10px 0 0}
+/* entrega x retirada: dois botões grandes */
+.fulfill{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fulfill button{border:1.5px solid rgba(247,240,223,.28);background:#131313;color:var(--creme);
+  border-radius:18px;padding:16px 12px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:border-color .2s,background .2s,transform .15s}
+.fulfill button small{color:var(--creme2);font-weight:600;font-size:13px}
+.fulfill button:active{transform:scale(.97)}
+.fulfill button.on{border-color:var(--ouro);background:rgba(254,218,135,.13);box-shadow:0 0 0 1px var(--ouro) inset;color:var(--ouro2)}
+.fulfill button.on small{color:var(--creme)}
+.addr-grid{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.addr-grid .name-input{margin-top:10px;min-width:0}
+@media(max-width:420px){.addr-grid{grid-template-columns:1fr 96px}}
 .name-input{width:100%;margin-top:16px;background:#131313;border:1.5px solid rgba(247,240,223,.22);border-radius:14px;
   color:var(--creme);font:inherit;font-size:15.5px;padding:13px 15px;outline:none;transition:border-color .2s}
 .name-input:focus{border-color:var(--ouro)}
@@ -460,7 +472,7 @@ body.lock{overflow:hidden}
   <div class="hero-main">
     <span class="badge">★ Eleito o melhor açougue de Araucária</span>
     <h1>Churrasco bom<br>começa na <em>carne.</em></h1>
-    <p class="sub">Escolha os cortes antes, agende o dia e a hora da retirada e garanta com sinal de 50%. Na hora marcada, é só passar e pegar — sem fila.</p>
+    <p class="sub">Escolha os cortes antes, agende o dia e a hora e garanta com sinal de 50%. A gente entrega na sua casa ou você retira sem fila — você escolhe.</p>
     <div class="meta">
       <span><span class="star">★★★★★</span> 4,8 · 33 avaliações</span>
       <span>Av. Archelau de Almeida Tôrres, 1324 — Iguaçu</span>
@@ -516,9 +528,9 @@ body.lock{overflow:hidden}
 
 <!-- KITS -->
 <section id="kits" data-tab="kits"><div class="wrap">
-  <p class="kicker reveal">Prontos pra retirar</p>
+  <p class="kicker reveal">Prontos pra você</p>
   <h2 class="reveal">Kits <em>da loja</em></h2>
-  <p class="lead reveal">Os kits do Açougue 500, com preço fechado e sem pedido mínimo. Escolha o seu, agende a retirada e garanta com sinal de 50%.</p>
+  <p class="lead reveal">Os kits do Açougue 500, com preço fechado e sem pedido mínimo. Escolha o seu, agende entrega ou retirada e garanta com sinal de 50%.</p>
   <div class="kits">
     <article class="kit reveal">
       <p class="detail">R$ 11,65 por pessoa</p>
@@ -583,7 +595,7 @@ body.lock{overflow:hidden}
       <label style="font-weight:800;font-size:17px;display:block;margin-top:14px">O que vai ter?</label>
       <div class="chips" id="chips"></div>
       <div class="result" id="result"></div>
-      <button class="btn btn-ouro" id="sendMonte" style="width:100%">Adicionar e agendar retirada</button>
+      <button class="btn btn-ouro" id="sendMonte" style="width:100%">Adicionar e agendar</button>
     </div>
   </div>
 </div></section>
@@ -592,16 +604,18 @@ body.lock{overflow:hidden}
 <section id="agendar" data-tab="agendar"><div class="wrap">
   <p class="kicker reveal">Novo · sem fila no sábado</p>
   <h2 class="reveal">Encomenda <em>agendada</em></h2>
-  <p class="lead reveal">Igual reserva boa: você escolhe tudo antes, marca o horário e garante com sinal. A carne fica separada esperando você — não o contrário.</p>
+  <p class="lead reveal">Igual reserva boa: você escolhe tudo antes, marca o horário e garante com sinal. A gente entrega na sua casa ou deixa separado pra você retirar — sem fila.</p>
   <div class="agendar reveal">
     <div class="steps">
       <div class="step reveal"><span class="n">1</span><div><b>Escolha os cortes antes</b><span>Monte a lista aqui na página, do seu jeito.</span></div></div>
-      <div class="step reveal"><span class="n">2</span><div><b>Agende dia e hora</b><span>Retire no balcão, direto, sem enfrentar fila.</span></div></div>
-      <div class="step reveal"><span class="n">3</span><div><b>Sinal de 50% garante</b><span>Metade agora pra reservar, o resto só na retirada.</span></div></div>
+      <div class="step reveal"><span class="n">2</span><div><b>Agende dia e hora</b><span>Entrega na sua casa ou retirada no balcão, sem fila.</span></div></div>
+      <div class="step reveal"><span class="n">3</span><div><b>Sinal de 50% garante</b><span>Metade agora pra reservar, o resto só na entrega ou retirada.</span></div></div>
     </div>
     <div class="sched">
       <div class="pick">
-        <label>Que dia você retira?</label>
+        <label>Como você quer receber?</label>
+        <div class="fulfill" id="fulfillPick"></div>
+        <label>Que dia?</label>
         <div class="chips" id="dayChips"></div>
         <label>E que horas?</label>
         <div class="chips" id="timeChips"></div>
@@ -690,7 +704,7 @@ body.lock{overflow:hidden}
   <div class="cartbox">
     <p class="kicker">Sua lista</p>
     <h2>Encomenda <em>agendada</em></h2>
-    <p class="hint">Confira os cortes, o dia e a hora. Carnes avulsas têm pedido mínimo de R$ 100,00 — kits não têm mínimo. Ao enviar, a loja confirma tudo e te passa a chave Pix do sinal de 50% — o resto você paga na retirada.</p>
+    <p class="hint">Confira os cortes, o dia e a hora. Carnes avulsas têm pedido mínimo de R$ 100,00 — kits não têm mínimo. Ao enviar, a loja confirma tudo e te passa a chave Pix do sinal de 50% — o resto você paga na entrega ou retirada.</p>
     <div id="cartItems"></div>
     <div id="cartFoot"></div>
   </div>
@@ -808,7 +822,7 @@ body.lock{overflow:hidden}
   },5000);
 
   /* letreiro */
-  var words=['ENCOMENDA AGENDADA','SINAL DE 50%','PICANHA','COSTELA','LINGUIÇA TOSCANA','KIT ECONÔMICO','CARNE MOÍDA NA HORA','RETIRE SEM FILA'];
+  var words=['ENCOMENDA AGENDADA','SINAL DE 50%','PICANHA','COSTELA','LINGUIÇA TOSCANA','KIT ECONÔMICO','CARNE MOÍDA NA HORA','ENTREGA OU RETIRADA'];
   var seq=words.map(function(w){return '<span>'+w+' ✦</span>'}).join('');
   $('#marquee').innerHTML=seq+seq;
 
@@ -820,10 +834,16 @@ body.lock{overflow:hidden}
   var toastT;
   function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
 
-  /* encomenda agendada: dia + hora + sinal de 50% */
-  var sched={day:1,time:null}; /* padrao: amanha, hora a escolher */
+  /* encomenda agendada: entrega ou retirada + dia + hora + sinal de 50% */
+  /* padrão entrega: é o que a loja divulga ("disque entregas") */
+  var sched={day:1,time:null,type:'entrega'}; /* padrao: amanha, hora a escolher */
+  var DELIVERY_FEE=8; /* taxa de demonstração; o painel ajusta via /api/store */
   var custName='';
   var custPhone='';
+  var custAddr={street:'',number:'',neighborhood:'',complement:'',reference:''};
+  function isDelivery(){return sched.type==='entrega'}
+  function typeLabel(){return isDelivery()?'Entrega':'Retirada'}
+  function feeNow(){return isDelivery()?DELIVERY_FEE:0}
   /* retirada de 30 em 30 minutos, começando 30 min depois da abertura
      (abre 06:00 -> primeira retirada 06:30) até o fechamento do dia */
   function dayDate(off){var d=new Date();d.setDate(d.getDate()+off);return d}
@@ -860,7 +880,27 @@ body.lock{overflow:hidden}
       fillSched(); renderResumo();
     }).catch(function(){});
   }
+  function fillFulfill(){
+    [['#fulfillPick'],['#fulfillCart']].forEach(function(pair){
+      var box=$(pair[0]); if(!box)return;
+      box.innerHTML='';
+      [['entrega','🛵 Entrega','taxa de '+fmt(DELIVERY_FEE)],
+       ['retirada','🥩 Retirada','sem taxa · no balcão']].forEach(function(opt){
+        var b=document.createElement('button');b.type='button';
+        b.className=sched.type===opt[0]?'on':'';
+        b.setAttribute('aria-pressed',sched.type===opt[0]?'true':'false');
+        b.innerHTML=opt[1]+'<small>'+opt[2]+'</small>';
+        b.onclick=function(){
+          if(sched.type===opt[0])return;
+          sched.type=opt[0];
+          if($('#cartItems')&&cart.length)renderCart(); else {fillSched();renderResumo()}
+        };
+        box.appendChild(b);
+      });
+    });
+  }
   function fillSched(){
+    fillFulfill();
     var slots=slotsFor(dayDate(sched.day));
     if(sched.time&&(slots.indexOf(sched.time)<0||timePast(sched.time)||fullTimes.indexOf(sched.time)>=0))sched.time=null;
     [['#dayChips','#timeChips'],['#drawerDay','#drawerTime']].forEach(function(pair){
@@ -891,9 +931,14 @@ body.lock{overflow:hidden}
   }
   /* horário ajustado no painel vale na página; sem rede, fica o padrão acima */
   fetch('/api/store').then(function(r){return r.ok?r.json():null}).then(function(d){
-    if(d&&d.hours&&d.hours.segSab&&d.hours.domingo){
-      HOURS=d.hours; renderOpenLabel(); fillSched(); renderResumo();
+    if(d&&typeof d.deliveryFee==='number'&&isFinite(d.deliveryFee)&&d.deliveryFee>=0){
+      DELIVERY_FEE=d.deliveryFee;
     }
+    if(d&&d.hours&&d.hours.segSab&&d.hours.domingo){
+      HOURS=d.hours; renderOpenLabel();
+    }
+    fillSched(); renderResumo();
+    if(typeof cart!=='undefined'&&cart.length)renderCart();
   }).catch(function(){});
   fetchAvailability();
   /* com a página aberta, horário que passa (ou lota) risca sozinho */
@@ -914,9 +959,14 @@ body.lock{overflow:hidden}
       if(t!=null)carnes+=t; else carnesSemPreco=true;
     });
     carnes=Math.round(carnes*100)/100;
+    var subtotal=cart.reduce(function(a,i){var t=itemTotal(i);return a+(t!=null?t:0)},0);
+    subtotal=Math.round(subtotal*100)/100;
+    var fee=feeNow();
     return {
       count:cart.reduce(function(a,i){return a+(i.grams!=null?1:i.qty)},0),
-      total:cart.reduce(function(a,i){var t=itemTotal(i);return a+(t!=null?t:0)},0),
+      total:subtotal, /* itens com preço (sem taxa) */
+      fee:fee,
+      grand:Math.round((subtotal+fee)*100)/100, /* total com taxa, base do sinal */
       unpriced:cart.some(function(i){return itemTotal(i)==null}),
       carnes:carnes,
       hasCarnes:hasCarnes,
@@ -936,11 +986,12 @@ body.lock{overflow:hidden}
     var t=cartTotals();
     box.innerHTML=
       '<div class="row"><span>Itens na lista</span><b>'+(t.count?t.count+(t.count===1?' item':' itens'):'nenhum ainda')+'</b></div>'+
-      '<div class="row"><span>Retirada</span><b>'+dayShort(sched.day)+(sched.time?' · '+sched.time:' · escolha a hora')+'</b></div>'+
+      '<div class="row"><span>'+typeLabel()+'</span><b>'+dayShort(sched.day)+(sched.time?' · '+sched.time:' · escolha a hora')+'</b></div>'+
       '<div class="row"><span>Subtotal</span><b>'+(t.total>0?fmt(t.total):'—')+'</b></div>'+
+      (isDelivery()?'<div class="row"><span>Taxa de entrega</span><b>'+fmt(t.fee)+'</b></div>':'')+
       minimoRow(t)+
-      '<div class="row sinal"><span>Sinal de 50%</span><b>'+(t.total>0?fmt(t.total/2):'—')+'</b></div>'+
-      '<div class="row"><span>Restante na retirada</span><b>'+(t.total>0?fmt(t.total/2):'—')+'</b></div>'+
+      '<div class="row sinal"><span>Sinal de 50%</span><b>'+(t.total>0?fmt(t.grand/2):'—')+'</b></div>'+
+      '<div class="row"><span>Restante na '+typeLabel().toLowerCase()+'</span><b>'+(t.total>0?fmt(t.grand/2):'—')+'</b></div>'+
       '<p class="note">'+(t.faltamCarnes>0
         ? 'Faltam '+fmt(t.faltamCarnes)+' em carnes avulsas pra fechar o mínimo de '+fmt(MIN_CARNES)+'. Kits não têm mínimo.'
         : t.count
@@ -1182,19 +1233,33 @@ body.lock{overflow:hidden}
         '<div class="qty"><button type="button" data-dec="'+idx+'" aria-label="Diminuir">−</button>'+label+
         '<button type="button" data-inc="'+idx+'" aria-label="Aumentar">+</button></div></div>';
     }).join('');
-    var safeName=custName.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-    var safePhone=custPhone.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    var safeAttr=function(v){return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
     foot.innerHTML=
-      '<div class="sched-mini"><label>Dia da retirada</label><div class="chips" id="drawerDay"></div>'+
+      '<div class="sched-mini"><label>Como você quer receber?</label><div class="fulfill" id="fulfillCart"></div>'+
+      '<label>Dia da '+typeLabel().toLowerCase()+'</label><div class="chips" id="drawerDay"></div>'+
       '<label>Horário</label><div class="chips" id="drawerTime"></div></div>'+
-      '<input class="name-input" id="custName" type="text" placeholder="Seu nome (pra loja separar no seu nome)" value="'+safeName+'" autocomplete="name">'+
-      '<input class="name-input" id="custPhone" type="tel" placeholder="Seu WhatsApp (pra loja confirmar)" value="'+safePhone+'" autocomplete="tel" inputmode="tel" style="margin-top:10px">'+
+      '<input class="name-input" id="custName" type="text" placeholder="Seu nome'+(isDelivery()?' (quem recebe)':' (pra loja separar no seu nome)')+'" value="'+safeAttr(custName)+'" autocomplete="name">'+
+      '<input class="name-input" id="custPhone" type="tel" placeholder="Seu WhatsApp (pra loja confirmar)" value="'+safeAttr(custPhone)+'" autocomplete="tel" inputmode="tel" style="margin-top:10px">'+
+      (isDelivery()
+        ? '<div class="addr-grid">'+
+            '<input class="name-input" id="addrStreet" type="text" placeholder="Rua / avenida *" value="'+safeAttr(custAddr.street)+'" autocomplete="street-address">'+
+            '<input class="name-input" id="addrNumber" type="text" placeholder="Número *" value="'+safeAttr(custAddr.number)+'" inputmode="numeric">'+
+          '</div>'+
+          '<input class="name-input" id="addrNeighborhood" type="text" placeholder="Bairro *" value="'+safeAttr(custAddr.neighborhood)+'" style="margin-top:10px">'+
+          '<div class="addr-grid" style="grid-template-columns:1fr 1fr">'+
+            '<input class="name-input" id="addrComplement" type="text" placeholder="Complemento (opcional)" value="'+safeAttr(custAddr.complement)+'">'+
+            '<input class="name-input" id="addrReference" type="text" placeholder="Referência (opcional)" value="'+safeAttr(custAddr.reference)+'">'+
+          '</div>'
+        : '')+
       '<div class="sinal-box">'+
         (t.total>0
           ? '<div class="row"><span>Subtotal'+(t.unpriced?' (itens com preço)':'')+'</span><b>'+fmt(t.total)+'</b></div>'+
-            '<div class="row sinal"><span>Sinal de 50% pra garantir</span><b>'+fmt(t.total/2)+'</b></div>'+
-            '<div class="row"><span>Restante na retirada</span><b>'+fmt(t.total/2)+'</b></div>'
-          : '<div class="row sinal"><span>Sinal de 50%</span><b>a confirmar</b></div>'+
+            (isDelivery()?'<div class="row"><span>Taxa de entrega</span><b>'+fmt(t.fee)+'</b></div>'+
+              '<div class="row"><span>Total</span><b>'+fmt(t.grand)+'</b></div>':'')+
+            '<div class="row sinal"><span>Sinal de 50% pra garantir</span><b>'+fmt(t.grand/2)+'</b></div>'+
+            '<div class="row"><span>Restante na '+typeLabel().toLowerCase()+'</span><b>'+fmt(t.grand/2)+'</b></div>'
+          : (isDelivery()?'<div class="row"><span>Taxa de entrega</span><b>'+fmt(t.fee)+'</b></div>':'')+
+            '<div class="row sinal"><span>Sinal de 50%</span><b>a confirmar</b></div>'+
             '<div class="row"><span>Preço do dia</span><b>loja confirma</b></div>')+
         minimoRow(t)+
       '</div>'+
@@ -1216,6 +1281,10 @@ body.lock{overflow:hidden}
     }});
     $('#custName').oninput=function(){custName=this.value};
     $('#custPhone').oninput=function(){custPhone=this.value};
+    [['#addrStreet','street'],['#addrNumber','number'],['#addrNeighborhood','neighborhood'],
+     ['#addrComplement','complement'],['#addrReference','reference']].forEach(function(pair){
+      var el=$(pair[0]); if(el)el.oninput=function(){custAddr[pair[1]]=this.value};
+    });
     $('#clearOrder').onclick=function(){cart=[];renderCart();toast('Lista limpa')};
     $('#copyOrder').onclick=function(){
       var tt=cartTotals();
@@ -1224,9 +1293,23 @@ body.lock{overflow:hidden}
         return;
       }
       if(!sched.time){
-        toast('Escolha o horário de retirada 😉');
+        toast('Escolha o horário de '+typeLabel().toLowerCase()+' 😉');
         var tc=$('#drawerTime'); tc.classList.remove('shake'); void tc.offsetWidth; tc.classList.add('shake');
         return;
+      }
+      if(isDelivery()){
+        var falta=null;
+        if(!custName.trim())falta=['#custName','Informe seu nome pra entrega 😉'];
+        else if(custPhone.replace(/\D/g,'').length<10)falta=['#custPhone','Informe um WhatsApp válido pra entrega 😉'];
+        else if(!custAddr.street.trim())falta=['#addrStreet','Informe a rua da entrega 😉'];
+        else if(!custAddr.number.trim())falta=['#addrNumber','Informe o número da casa 😉'];
+        else if(!custAddr.neighborhood.trim())falta=['#addrNeighborhood','Informe o bairro da entrega 😉'];
+        if(falta){
+          toast(falta[1]);
+          var el=$(falta[0]);
+          if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.focus()}
+          return;
+        }
       }
       var lines=['Olá, Açougue 500! Quero agendar uma encomenda:',''];
       cart.forEach(function(i){
@@ -1238,13 +1321,24 @@ body.lock{overflow:hidden}
           lines.push('• '+i.qty+'x '+i.name+(total!=null?' — '+fmt(total):''));
         }
       });
-      lines.push('','📅 Retirada: '+dayLong(sched.day)+' às '+sched.time);
+      lines.push('','📅 '+typeLabel()+': '+dayLong(sched.day)+' às '+sched.time);
       if(custName.trim())lines.push('👤 Nome: '+custName.trim());
+      if(isDelivery()){
+        var endereco=custAddr.street.trim()+', '+custAddr.number.trim()+' — '+custAddr.neighborhood.trim();
+        if(custAddr.complement.trim())endereco+=' · '+custAddr.complement.trim();
+        lines.push('🏠 Endereço: '+endereco);
+        if(custAddr.reference.trim())lines.push('📍 Referência: '+custAddr.reference.trim());
+      }
       if(t.total>0){
         lines.push('','Subtotal: '+fmt(t.total)+(t.unpriced?' (+ itens com preço do dia)':''));
-        lines.push('💰 Sinal de 50% pra garantir: '+fmt(t.total/2));
-        lines.push('Restante na retirada: '+fmt(t.total/2));
+        if(isDelivery()){
+          lines.push('🛵 Taxa de entrega: '+fmt(t.fee));
+          lines.push('Total: '+fmt(t.grand));
+        }
+        lines.push('💰 Sinal de 50% pra garantir: '+fmt(t.grand/2));
+        lines.push('Restante na '+typeLabel().toLowerCase()+': '+fmt(t.grand/2));
       }else{
+        if(isDelivery())lines.push('','🛵 Taxa de entrega: '+fmt(t.fee));
         lines.push('','💰 Sinal de 50%: pode confirmar o total e o valor do sinal?');
       }
       lines.push('','Pode confirmar a encomenda e me passar a chave Pix do sinal? Obrigado!');
@@ -1274,6 +1368,12 @@ body.lock{overflow:hidden}
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify({
             customerName:custName.trim(),customerPhone:custPhone.trim(),
+            fulfillmentType:sched.type,
+            address:isDelivery()?{
+              street:custAddr.street.trim(),number:custAddr.number.trim(),
+              neighborhood:custAddr.neighborhood.trim(),
+              complement:custAddr.complement.trim(),reference:custAddr.reference.trim()
+            }:null,
             pickupDate:iso,pickupTime:sched.time,
             items:cart.map(function(i){return{productId:i.productId,name:i.name,prep:i.prep,grams:i.grams,qty:i.qty}})
           })});
@@ -1436,7 +1536,7 @@ body.lock{overflow:hidden}
   };
 
   /* abas de verdade: cada uma troca de tela */
-  var TAB_TITLES={kits:'Kits & monte seu churrasco',agendar:'Agendar retirada',encomenda:'Sua encomenda'};
+  var TAB_TITLES={kits:'Kits & monte seu churrasco',agendar:'Agendar entrega ou retirada',encomenda:'Sua encomenda'};
   function goTab(name,anchor){
     $$('[data-tab]').forEach(function(el){
       el.classList.toggle('on',el.dataset.tab.split(' ').indexOf(name)>=0);
