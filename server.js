@@ -118,6 +118,16 @@ function isValidSlotCapacity(v) {
 function sanitizeSlotCapacity(v) {
   return isValidSlotCapacity(v) ? v : DEFAULT_SLOT_CAPACITY;
 }
+// Taxa de entrega: valor inicial de demonstração, editável no painel
+// (aba Loja). Não é a taxa real da loja até o dono confirmar/ajustar.
+const DEFAULT_DELIVERY_FEE = 8;
+const MAX_DELIVERY_FEE = 1000;
+function isValidDeliveryFee(v) {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_DELIVERY_FEE;
+}
+function sanitizeDeliveryFee(v) {
+  return isValidDeliveryFee(v) ? +v.toFixed(2) : DEFAULT_DELIVERY_FEE;
+}
 function isValidDateStr(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const [y, m, d] = s.split('-').map(Number);
@@ -147,6 +157,7 @@ function defaultData() {
       pickupTimes: pickupSlots(DEFAULT_HOURS.segSab),
       depositPercent: 50,
       slotCapacity: DEFAULT_SLOT_CAPACITY,
+      deliveryFee: DEFAULT_DELIVERY_FEE,
     },
     orders: [],
   };
@@ -205,6 +216,8 @@ function loadData() {
           pickupTimes: pickupSlots(hours.segSab),
           // banco antigo sem o campo (ou com valor inválido) cai no padrão 3
           slotCapacity: sanitizeSlotCapacity(parsed.store && parsed.store.slotCapacity),
+          // banco antigo sem taxa de entrega cai no valor de demonstração
+          deliveryFee: sanitizeDeliveryFee(parsed.store && parsed.store.deliveryFee),
         };
       })(),
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
@@ -376,20 +389,48 @@ function validateOrder(body) {
   const pickupDate = cleanStr(body.pickupDate, 10);
   const pickupTime = cleanStr(body.pickupTime, 5);
   const note = cleanStr(body.note, 300);
+  // Entrega ou retirada. Sem o campo (cliente antigo) vale retirada,
+  // como era antes; valor diferente dos dois é recusado.
+  const fulfillmentType = body.fulfillmentType == null ? 'retirada' : cleanStr(body.fulfillmentType, 20);
+  if (!['entrega', 'retirada'].includes(fulfillmentType)) {
+    return { error: 'Escolha entrega ou retirada.' };
+  }
+  const isDelivery = fulfillmentType === 'entrega';
+  const rotulo = isDelivery ? 'entrega' : 'retirada';
+  // Endereço só na entrega: rua, número e bairro obrigatórios;
+  // complemento e referência opcionais. Na retirada vai null.
+  let address = null;
+  if (isDelivery) {
+    const raw = body.address && typeof body.address === 'object' ? body.address : {};
+    address = {
+      street: cleanStr(raw.street, 120),
+      number: cleanStr(raw.number, 20),
+      neighborhood: cleanStr(raw.neighborhood, 80),
+      complement: cleanStr(raw.complement, 80),
+      reference: cleanStr(raw.reference, 120),
+    };
+    if (!customerName) return { error: 'Informe seu nome pra entrega.' };
+    if (customerPhone.replace(/\D/g, '').length < 10) {
+      return { error: 'Informe um WhatsApp válido pra entrega.' };
+    }
+    if (!address.street || !address.number || !address.neighborhood) {
+      return { error: 'Endereço de entrega incompleto: informe rua, número e bairro.' };
+    }
+  }
   if (!isValidDateStr(pickupDate)) {
-    return { error: 'Escolha o dia da retirada.' };
+    return { error: `Escolha o dia da ${rotulo}.` };
   }
   const now = spNow();
   const diffDays = Math.round(
     (Date.parse(pickupDate + 'T12:00:00Z') - Date.parse(now.date + 'T12:00:00Z')) / 86400000);
   if (diffDays < 0 || diffDays > 31) {
-    return { error: 'Dia de retirada fora do período aceito.' };
+    return { error: `Dia de ${rotulo} fora do período aceito.` };
   }
-  if (!TIME_RE.test(pickupTime)) return { error: 'Escolha o horário de retirada.' };
+  if (!TIME_RE.test(pickupTime)) return { error: `Escolha o horário de ${rotulo}.` };
   const hours = hoursForDate(db.store.hours, pickupDate);
   if (!pickupSlots(hours).includes(pickupTime)) {
     return {
-      error: `Horário de retirada inválido nesse dia: a loja abre às ${hours.abre} e as retiradas são de 30 em 30 minutos, das ${minToTime(timeToMin(hours.abre) + 30)} às ${hours.fecha}.`,
+      error: `Horário de ${rotulo} inválido nesse dia: a loja abre às ${hours.abre} e os horários são de 30 em 30 minutos, das ${minToTime(timeToMin(hours.abre) + 30)} às ${hours.fecha}.`,
     };
   }
   // hoje: horário que já passou (com 30 min de antecedência pra separar) não entra
@@ -398,7 +439,7 @@ function validateOrder(body) {
   }
   // demanda do horário: lotou a capacidade, recusa e o cliente escolhe outro
   if (ordersInSlot(pickupDate, pickupTime) >= sanitizeSlotCapacity(db.store.slotCapacity)) {
-    return { error: `O horário das ${pickupTime} lotou. Escolha outro horário de retirada.` };
+    return { error: `O horário das ${pickupTime} lotou. Escolha outro horário de ${rotulo}.` };
   }
   if (customerPhone && customerPhone.replace(/\D/g, '').length < 10) return { error: 'WhatsApp inválido.' };
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
@@ -448,8 +489,13 @@ function validateOrder(body) {
     };
   }
   const priced = items.filter((i) => i.lineTotal != null);
-  const total = priced.length ? +priced.reduce((a, i) => a + i.lineTotal, 0).toFixed(2) : null;
+  const subtotal = priced.length ? +priced.reduce((a, i) => a + i.lineTotal, 0).toFixed(2) : null;
   const hasUnpriced = items.some((i) => i.lineTotal == null);
+  // Taxa de entrega vem sempre da loja (painel), nunca do cliente.
+  // Total = itens com preço + taxa; sinal é o percentual sobre esse total
+  // (item de preço do dia entra no total/sinal após a loja confirmar).
+  const deliveryFee = isDelivery ? sanitizeDeliveryFee(db.store.deliveryFee) : 0;
+  const total = subtotal != null ? +(subtotal + deliveryFee).toFixed(2) : null;
   const deposit = total != null ? +(total * db.store.depositPercent / 100).toFixed(2) : null;
   return {
     order: {
@@ -457,7 +503,8 @@ function validateOrder(body) {
       createdAt: new Date().toISOString(),
       status: 'nova',
       customerName, customerPhone, pickupDate, pickupTime, note,
-      items, total, hasUnpriced,
+      fulfillmentType, address, deliveryFee,
+      items, subtotal, total, hasUnpriced,
       looseMeatTotal: hasLooseMeat ? looseMeatTotal : null,
       looseMeatMinimum: MIN_LOOSE_MEAT_TOTAL,
       depositPercent: db.store.depositPercent,
@@ -631,6 +678,7 @@ async function handleApi(req, res, urlPath, searchParams) {
       hours: db.store.hours,
       depositPercent: db.store.depositPercent,
       slotCapacity: sanitizeSlotCapacity(db.store.slotCapacity),
+      deliveryFee: sanitizeDeliveryFee(db.store.deliveryFee),
     });
   }
 
@@ -787,7 +835,14 @@ async function handleApi(req, res, urlPath, searchParams) {
         }
         slotCapacity = body.slotCapacity;
       }
-      db.store = { ...db.store, whatsapp, hours, pickupTimes, depositPercent, slotCapacity };
+      let deliveryFee = sanitizeDeliveryFee(db.store.deliveryFee);
+      if ('deliveryFee' in body) {
+        if (!isValidDeliveryFee(body.deliveryFee)) {
+          return json(res, 400, { error: `Taxa de entrega deve ser um valor de R$ 0,00 a R$ ${MAX_DELIVERY_FEE},00.` });
+        }
+        deliveryFee = +body.deliveryFee.toFixed(2);
+      }
+      db.store = { ...db.store, whatsapp, hours, pickupTimes, depositPercent, slotCapacity, deliveryFee };
       saveData();
       return json(res, 200, { ok: true, store: db.store });
     }
