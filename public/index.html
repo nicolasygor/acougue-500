@@ -271,8 +271,10 @@ footer .logo-img{width:96px;height:96px;margin:0 auto}
 footer p{color:var(--creme2);margin-top:16px;line-height:1.7;font-size:15px}
 footer a{color:var(--ouro2);font-weight:700;text-decoration:none}
 
-/* flutuantes laterais (padrao Sara) */
-.side{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:10px}
+/* flutuantes laterais (padrao Sara) — embaixo, acima da barra de abas,
+   pra nao cobrir o titulo do hero */
+.side{position:fixed;right:14px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:40;display:flex;flex-direction:column;gap:10px}
 .side a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
   background:rgba(25,25,25,.85);border:1.5px solid var(--linha);color:var(--ouro2);backdrop-filter:blur(6px);
   box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .15s}
@@ -430,8 +432,15 @@ body.lock{overflow:hidden}
   .duo{grid-template-columns:1fr}
   section{padding-top:44px}
   .hero .sub,.hero .meta{padding-right:58px}
-  .side{right:10px}
+  .side{right:10px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .side a{width:42px;height:42px}
+  /* topo no celular: nome numa linha e status/horario inteiro em linha
+     propria embaixo, sem cortar na borda direita */
+  .hero-top,.screen-top{flex-wrap:wrap;row-gap:12px}
+  .hero-top .who,.screen-top .who{flex:1;min-width:0}
+  .hero-top .who b,.screen-top .who b{white-space:nowrap}
+  .hero-top .who span{display:block;white-space:nowrap;font-size:13.5px}
+  .hero-top .pill-open,.screen-top .pill-open{order:3;margin-left:0;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
